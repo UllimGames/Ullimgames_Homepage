@@ -1,0 +1,41 @@
+{
+  "_howto": "Add one block per ad. Required: id (letters, digits, -), company, title, image, link, linkImage. Optional: text, linkLabel, weight (how often it shows, default 1), active (false = off), en { title, text, linkLabel, company }. Put pictures in /ads/images/. image: wide picture, 16:10 (e.g. 800x500). linkImage: square, 192x192 or larger. Preview every ad at /ads/preview.html.",
+  "ads": [
+    {
+      "id": "night-tour",
+      "company": "울림게임즈",
+      "title": "나이트 투어",
+      "text": "중세 고딕 분위기와 다양한 커스텀 스킨으로 즐기는 나이트 투어 두뇌퍼즐게임.",
+      "image": "/ads/images/night-tour.webp",
+      "link": "https://play.google.com/store/apps/details?id=com.UllimGames.KnightsTour&hl=ko",
+      "linkImage": "/ads/images/night-tour-icon.webp",
+      "linkLabel": "Google Play에서 받기",
+      "weight": 1,
+      "active": true,
+      "en": {
+        "company": "Ullim Games",
+        "title": "Knight's Tour",
+        "text": "A brain-teasing Knight's Tour puzzle with a medieval gothic mood and many custom skins.",
+        "linkLabel": "Get it on Google Play"
+      }
+    },
+    {
+      "id": "charge-drive",
+      "company": "울림게임즈",
+      "title": "차지드라이브",
+      "text": "짧은 한 판으로 극적으로 성장하는 캐주얼 드라이브 레이싱.",
+      "image": "/ads/images/charge-drive.webp",
+      "link": "https://play.google.com/store/apps/details?id=com.ullimgames.chargedrive&hl=ko",
+      "linkImage": "/ads/images/charge-drive-icon.webp",
+      "linkLabel": "Google Play에서 받기",
+      "weight": 1,
+      "active": true,
+      "en": {
+        "company": "Ullim Games",
+        "title": "Charge Drive",
+        "text": "A casual driving race where you grow dramatically in one short run.",
+        "linkLabel": "Get it on Google Play"
+      }
+    }
+  ]
+}

@@ -83,6 +83,11 @@
         return { text: text, name: name, error: error };
     }
 
+    function koreanDay() {
+        try { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date()); }
+        catch (e) { return new Date().toISOString().slice(0, 10); }
+    }
+
     function int(value, low, high) {
         value = Math.round(Number(value));
         return value >= low && value <= high ? value : 0;
@@ -217,6 +222,7 @@
                     changes["rate/" + user.uid] = TS;
                     changes["stats/total"] = PLUS_ONE;
                     if (region) changes["stats/region/" + region] = PLUS_ONE;
+                    changes["stats/day/" + koreanDay()] = PLUS_ONE;      // wishes per day (admin charts)
                     return patch(changes).then(function () {
                         lastSend = Date.now();
                         var w = toWish(id, Object.assign({}, data, { created: Date.now() }));

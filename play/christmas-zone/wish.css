@@ -495,6 +495,69 @@ button { font: inherit; color: inherit; }
     animation: twinkle 1.6s ease-in-out infinite;
 }
 .wgift.is-open { transition: opacity .35s, scale .35s; opacity: 0; scale: 1.6; }
+/* A landed gift: a warm halo on the snow and a soft column of light, so it reads as "open me". */
+.wgift.is-landed::before {
+    content: "";
+    position: absolute; left: 50%; bottom: 30%; width: 70%; height: 260%;
+    transform: translateX(-50%);
+    background: linear-gradient(to top, rgba(255, 214, 140, .5), rgba(255, 214, 140, 0));
+    filter: blur(6px);
+    border-radius: 50% 50% 0 0;
+    z-index: -1;
+    animation: twinkle 2.2s ease-in-out infinite;
+    pointer-events: none;
+}
+.wgift.is-landed::after { inset: -22px; background: radial-gradient(closest-side, rgba(255, 214, 140, .55), rgba(255, 190, 90, .18) 60%, transparent); }
+
+/* ---------- gift reveal: spinning card that turns to show an ad (js/wish-app.js revealAd) ---------- */
+.greveal {
+    position: fixed; inset: 0; z-index: 60;
+    display: grid; place-items: center; align-content: center; gap: 22px;
+    background: radial-gradient(circle at 50% 45%, rgba(40, 30, 10, .55), rgba(5, 8, 18, .82));
+    opacity: 0; transition: opacity .3s;
+    perspective: 1200px;
+}
+.greveal.is-on { opacity: 1; }
+.greveal-rays {
+    position: absolute; left: 50%; top: 45%; width: 140vmax; height: 140vmax;
+    transform: translate(-50%, -50%);
+    background: repeating-conic-gradient(from 0deg, rgba(255, 214, 140, .16) 0 6deg, transparent 6deg 18deg);
+    -webkit-mask: radial-gradient(circle, #000 0, transparent 45%); mask: radial-gradient(circle, #000 0, transparent 45%);
+    opacity: 0; transition: opacity .8s;
+    animation: spin 40s linear infinite;
+}
+.greveal.is-shown .greveal-rays { opacity: 1; }
+.greveal-stage { --fx: 0px; --fy: 200px; }
+.greveal-card {
+    position: relative;
+    width: min(300px, 82vw);
+    transform-style: preserve-3d;
+    animation: card-reveal 1.5s cubic-bezier(.2, .7, .25, 1) both;
+}
+@keyframes card-reveal {
+    0% { transform: translate(var(--fx), var(--fy)) scale(.12) rotateY(0deg); }
+    55% { transform: translate(0, 0) scale(.9) rotateY(900deg); }
+    100% { transform: translate(0, 0) scale(1) rotateY(1260deg); }
+}
+.greveal-front, .greveal-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.greveal-front { position: relative; transform: rotateY(180deg); }
+.greveal-front .uad { width: 100%; }
+.greveal-back {
+    position: absolute; inset: 0;
+    border-radius: 18px;
+    background:
+        radial-gradient(circle at 50% 50%, rgba(255, 236, 180, .9) 0 9%, transparent 10%),
+        repeating-linear-gradient(45deg, rgba(255, 220, 140, .22) 0 6px, transparent 6px 14px),
+        linear-gradient(160deg, #8e1d2b, #5a0f1a);
+    box-shadow: 0 0 0 1.5px rgba(201, 152, 60, .9), 0 0 0 5px rgba(255, 244, 214, .85), 0 0 0 6.5px rgba(201, 152, 60, .6), 0 0 40px rgba(255, 200, 110, .55);
+    display: grid; place-items: center;
+}
+.greveal-star { font-size: 44px; color: #fff0c4; text-shadow: 0 0 14px rgba(255, 220, 140, .95); }
+.greveal-close { opacity: 0; transition: opacity .4s .2s; background: rgba(255, 246, 226, .95); }
+.greveal.is-shown .greveal-close { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+    .greveal-card { animation: none; transform: rotateY(180deg); }
+}
 @keyframes wiggle { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-9deg); } 88% { transform: rotate(7deg); } }
 
 /* ---------- light effects ---------- */

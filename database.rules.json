@@ -2,26 +2,46 @@
   "rules": {
     ".read": false,
     ".write": false,
-
     "wishes": {
       ".read": true,
-      ".indexOn": ["created"],
+      ".indexOn": [
+        "created"
+      ],
       "$id": {
         ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('uid').val() === auth.uid && newData.parent().parent().child('rate').child(auth.uid).val() === now) || root.child('admins').child(auth.uid).val() === true)",
         ".validate": "newData.hasChildren(['text', 'art', 'paper', 'seal', 'created', 'uid'])",
-        "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 140 && !newData.val().matches(/(https?:\\/\\/|www\\.|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\\.[A-Za-z])/)" },
-        "name": { ".validate": "newData.isString() && newData.val().length <= 16" },
-        "art": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7" },
-        "paper": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5" },
-        "seal": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5" },
-        "region": { ".validate": "newData.isString() && newData.val().matches(/^([A-Z][A-Z])?$/)" },
-        "lang": { ".validate": "newData.isString() && newData.val().matches(/^([a-z][a-z])?$/)" },
-        "created": { ".validate": "newData.val() === now || root.child('admins').child(auth.uid).val() === true" },
-        "uid": { ".validate": "newData.isString()" },
-        "$other": { ".validate": false }
+        "text": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 140 && !newData.val().matches(/(https?:\\/\\/|www\\.|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\\.[A-Za-z])/)"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 16"
+        },
+        "art": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7"
+        },
+        "paper": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5"
+        },
+        "seal": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5"
+        },
+        "region": {
+          ".validate": "newData.isString() && newData.val().matches(/^([A-Z][A-Z])?$/)"
+        },
+        "lang": {
+          ".validate": "newData.isString() && newData.val().matches(/^([a-z][a-z])?$/)"
+        },
+        "created": {
+          ".validate": "newData.val() === now || root.child('admins').child(auth.uid).val() === true"
+        },
+        "uid": {
+          ".validate": "newData.isString()"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
-
     "rate": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
@@ -29,7 +49,6 @@
         ".validate": "newData.val() === now && (!data.exists() || now - data.val() >= 10000)"
       }
     },
-
     "stats": {
       ".read": true,
       "total": {
@@ -41,9 +60,14 @@
           ".write": "auth != null && (newData.exists() || root.child('admins').child(auth.uid).val() === true)",
           ".validate": "$region.matches(/^[A-Z][A-Z]$/) && newData.isNumber() && ((newData.val() === (data.exists() ? data.val() : 0) + 1 && newData.parent().parent().parent().child('rate').child(auth.uid).val() === now) || root.child('admins').child(auth.uid).val() === true)"
         }
+      },
+      "day": {
+        "$day": {
+          ".write": "auth != null && (newData.exists() || root.child('admins').child(auth.uid).val() === true)",
+          ".validate": "$day.matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/) && newData.isNumber() && ((newData.val() === (data.exists() ? data.val() : 0) + 1 && newData.parent().parent().parent().child('rate').child(auth.uid).val() === now) || root.child('admins').child(auth.uid).val() === true)"
+        }
       }
     },
-
     "reports": {
       ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
       "$wish": {
@@ -54,7 +78,6 @@
         }
       }
     },
-
     "reportCount": {
       ".read": true,
       "$wish": {
@@ -62,7 +85,6 @@
         ".validate": "newData.isNumber() && ((newData.val() === (data.exists() ? data.val() : 0) + 1 && !root.child('reports').child($wish).child(auth.uid).exists() && newData.parent().parent().child('reports').child($wish).child(auth.uid).exists()) || root.child('admins').child(auth.uid).val() === true)"
       }
     },
-
     "moderation": {
       ".read": true,
       "$wish": {
@@ -70,7 +92,6 @@
         ".validate": "newData.val() === 'hide' || newData.val() === 'show'"
       }
     },
-
     "presence": {
       ".read": true,
       "$uid": {
@@ -78,10 +99,58 @@
         ".validate": "newData.val() === true"
       }
     },
-
     "admins": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "visits": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$day": {
+        ".validate": "$day.matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/)",
+        "visitors": {
+          ".write": "newData.exists()",
+          ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+        },
+        "pages": {
+          "$page": {
+            ".write": "newData.exists()",
+            ".validate": "$page.matches(/^[a-z0-9-]{1,40}$/) && newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "events": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$day": {
+        ".validate": "$day.matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/)",
+        "$name": {
+          ".write": "newData.exists()",
+          ".validate": "$name.matches(/^[a-z_]{1,40}$/) && newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+        }
+      }
+    },
+    "ads": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$ad": {
+        ".validate": "$ad.matches(/^[A-Za-z0-9-]{1,40}$/)",
+        "$day": {
+          ".validate": "$day.matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/)",
+          "views": {
+            ".write": "newData.exists()",
+            ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+          },
+          "clicks": {
+            ".write": "newData.exists()",
+            ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
       }
     }
   }

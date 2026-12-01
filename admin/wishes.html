@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>소원 관리 | 울림게임즈</title>
+    <title>대시보드 · 소원 관리 | 울림게임즈</title>
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" href="/favicon.ico?v=clear1" sizes="48x48">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -24,6 +24,51 @@
         .wa-stat b { display: block; font-size: 26px; line-height: 1.2; color: #2a2622; }
         .wa-stat span { font-size: 12.5px; color: #7a6f62; }
         .wa-regions { margin: 8px 0 0; font-size: 13.5px; color: #4a4239; line-height: 1.7; }
+        /* ---------- dashboard ---------- */
+        #panel { max-width: 1080px; }
+        .db-root {
+            --surface-1: #fcfcfb; --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #7a786f;
+            --grid: #e7e4dc; --series-1: #2a78d6; --series-1-soft: #cde2fb;
+        }
+        .db-range { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 18px 0 6px; }
+        .db-range span { font-size: 13px; color: var(--text-secondary); margin-right: 4px; }
+        .db-range button { padding: 5px 12px; border-radius: 999px; border: 1px solid #d6cfc2; background: #fff; font: 600 13px inherit; cursor: pointer; }
+        .db-range button[aria-pressed="true"] { background: #2a2622; border-color: #2a2622; color: #fff; }
+        .db-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0 18px; }
+        .db-tile { padding: 14px 16px; border-radius: 14px; background: var(--surface-1); border: 1px solid #ece3d5; }
+        .db-tile b { display: block; font-size: 28px; line-height: 1.15; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+        .db-tile span { font-size: 12.5px; color: var(--text-secondary); }
+        .db-tile small { display: block; margin-top: 2px; font-size: 12px; color: var(--text-muted); }
+        .db-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 14px; }
+        @media (max-width: 520px) { .db-grid { grid-template-columns: 1fr; } }
+        .db-card { position: relative; padding: 14px 16px 12px; border-radius: 14px; background: var(--surface-1); border: 1px solid #ece3d5; min-width: 0; }
+        .db-card h2 { margin: 0 0 2px; font-size: 15px; color: var(--text-primary); }
+        .db-card p.db-sub { margin: 0 0 10px; font-size: 12.5px; color: var(--text-muted); }
+        .db-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+        .db-chart text { font: 11px "Pretendard Variable", system-ui, sans-serif; fill: var(--text-muted); }
+        .db-chart .db-bar { fill: var(--series-1); }
+        .db-chart .db-hit { fill: transparent; cursor: default; }
+        .db-chart .db-hit:hover + .db-bar, .db-chart g:hover .db-bar { fill: #1c5cab; }
+        .db-tip {
+            position: absolute; pointer-events: none; z-index: 5;
+            padding: 6px 9px; border-radius: 8px; background: #1a1a19; color: #f0efec;
+            font-size: 12.5px; line-height: 1.4; white-space: nowrap; transform: translate(-50%, -110%);
+            opacity: 0; transition: opacity .1s;
+        }
+        .db-tip.is-on { opacity: 1; }
+        .db-hbars { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+        .db-hbars li { display: grid; grid-template-columns: minmax(84px, 34%) 1fr auto; gap: 10px; align-items: center; font-size: 13px; color: var(--text-primary); }
+        .db-hbars .db-track { height: 10px; border-radius: 0 4px 4px 0; background: transparent; }
+        .db-hbars .db-fill { height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--series-1); }
+        .db-hbars em { font-style: normal; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+        .db-empty { margin: 10px 0; font-size: 13px; color: var(--text-muted); }
+        .db-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+        .db-table th, .db-table td { padding: 8px 6px; border-bottom: 1px solid var(--grid); text-align: right; font-variant-numeric: tabular-nums; }
+        .db-table th:first-child, .db-table td:first-child { text-align: left; }
+        .db-table th { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+        .db-table .db-ad { display: flex; gap: 8px; align-items: center; }
+        .db-table .db-ad img { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; }
+        .db-section-title { margin: 28px 0 4px; font-size: 18px; }
         .wa-uid { font-family: ui-monospace, Consolas, monospace; background: #f4efe6; padding: 2px 6px; border-radius: 6px; user-select: all; }
     </style>
 </head>
@@ -37,14 +82,35 @@
     </section>
 
     <section id="panel" class="admin-card" hidden>
-        <h1>크리스마스 소원 관리</h1>
-        <div class="wa-stats">
-            <div class="wa-stat"><b id="statTotal">-</b><span>전체 소원</span></div>
-            <div class="wa-stat"><b id="statToday">-</b><span>오늘 들어온 소원</span></div>
-            <div class="wa-stat"><b id="statOnline">-</b><span>지금 접속 중</span></div>
-            <div class="wa-stat"><b id="statFlagged">-</b><span>신고된 소원</span></div>
+        <h1>울림게임즈 대시보드</h1>
+        <div class="db-root" id="dash">
+            <p class="admin-note">방문·광고·놀이 숫자는 우리 DB에서 바로 셉니다(2026년 12월 1일부터, 한국 날짜 기준). 관리자 화면 접속은 세지 않습니다.</p>
+            <div class="db-range" role="group" aria-label="기간">
+                <span>기간</span>
+                <button type="button" data-range="7" aria-pressed="false">7일</button>
+                <button type="button" data-range="30" aria-pressed="true">30일</button>
+                <button type="button" data-range="90" aria-pressed="false">90일</button>
+            </div>
+            <div class="db-tiles">
+                <div class="db-tile"><b id="tVisitors">-</b><span>오늘 방문자</span><small id="tVisitorsY"></small></div>
+                <div class="db-tile"><b id="tViews">-</b><span>오늘 페이지 조회</span><small id="tViewsY"></small></div>
+                <div class="db-tile"><b id="statToday">-</b><span>오늘 소원</span><small id="tWishTotal"></small></div>
+                <div class="db-tile"><b id="statOnline">-</b><span>지금 크리스마스 존 접속</span></div>
+                <div class="db-tile"><b id="tAdViews">-</b><span>오늘 광고 노출</span><small id="tAdClicks"></small></div>
+                <div class="db-tile"><b id="statFlagged">-</b><span>신고된 소원</span></div>
+            </div>
+            <div class="db-grid">
+                <section class="db-card"><h2>날짜별 방문자</h2><p class="db-sub" id="subVisitors"></p><div class="db-chart" id="chVisitors"></div></section>
+                <section class="db-card"><h2>날짜별 소원</h2><p class="db-sub" id="subWishes"></p><div class="db-chart" id="chWishes"></div></section>
+                <section class="db-card"><h2>날짜별 광고 노출</h2><p class="db-sub" id="subAds"></p><div class="db-chart" id="chAds"></div></section>
+                <section class="db-card"><h2>광고 성과</h2><p class="db-sub">선택한 기간 합계 · 클릭률 = 클릭 ÷ 노출</p><div id="tbAds"></div></section>
+                <section class="db-card"><h2>나라별 소원 (전체)</h2><p class="db-sub">상위 12개</p><div id="hbRegions"></div></section>
+                <section class="db-card"><h2>페이지별 조회</h2><p class="db-sub">선택한 기간 합계</p><div id="hbPages"></div></section>
+                <section class="db-card"><h2>크리스마스 존 놀이 기록</h2><p class="db-sub">선택한 기간 합계</p><div id="hbEvents"></div></section>
+            </div>
+            <div class="db-tip" id="dbTip" role="presentation"></div>
         </div>
-        <p id="statRegions" class="wa-regions"></p>
+        <h2 class="db-section-title">소원 관리</h2>
         <p class="admin-note">신고 3건이 쌓이면 소원은 자동으로 숨겨집니다. 숨기기·보이기는 접속 중인 모든 화면에 바로 반영되고, 삭제는 되돌릴 수 없습니다.</p>
         <div class="wa-filter" role="group" aria-label="보기">
             <button class="admin-button admin-button--quiet" type="button" data-filter="flagged" aria-pressed="true">신고된 소원</button>
@@ -143,6 +209,208 @@
         });
     }
 
+    // ================= dashboard =================
+    var RANGE = 30, dash = null;
+    var PAGE_NAMES = { "home": "메인", "games": "게임 소개", "portfolio": "포트폴리오", "play": "플레이 공간",
+        "play-christmas-zone": "크리스마스 존", "play-fruit-valley": "과일 계곡", "privacy": "개인정보처리방침", "terms": "이용약관" };
+    var EVENT_NAMES = { wish_sent: "소원 보내기", wish_open_random: "아무 소원 보기", wish_report: "신고", santa_click: "산타 누르기",
+        gift_drop: "선물 떨어짐", gift_open: "선물 열기", broom_sweep: "빗자루", globe_click: "지구본", music_play: "음악 재생",
+        snowglobe_shake: "스노우볼", tree_stats: "트리 통계판" };
+    var COUNTRY = null;
+    try { COUNTRY = new Intl.DisplayNames(["ko"], { type: "region" }); } catch (e) {}
+
+    function kday(d) { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(d); }
+    function days(n) {
+        var out = [], now = Date.now();
+        for (var i = n - 1; i >= 0; i--) out.push(kday(new Date(now - i * 86400000)));
+        return out;
+    }
+    function fmt(n) { return (n || 0).toLocaleString("ko-KR"); }
+    function sum(arr) { return arr.reduce(function (a, b) { return a + b; }, 0); }
+    function vs(today, yesterday) {
+        if (!yesterday) return "어제 " + fmt(yesterday);
+        var d = today - yesterday;
+        return "어제 " + fmt(yesterday) + " (" + (d >= 0 ? "+" : "") + fmt(d) + ")";
+    }
+
+    var tip = null;
+    function showTip(e, text) {
+        tip = tip || $("dbTip");
+        var box = $("dash").getBoundingClientRect();
+        tip.textContent = text;
+        tip.style.left = (e.clientX - box.left) + "px";
+        tip.style.top = (e.clientY - box.top - 6) + "px";
+        tip.classList.add("is-on");
+    }
+    function hideTip() { if (tip) tip.classList.remove("is-on"); }
+
+    // Vertical bars, one per day; hover shows the date and the value. One series, one axis.
+    function barChart(host, labels, values, unit) {
+        var W = 520, H = 190, L = 34, R = 6, T = 10, B = 24;
+        var max = Math.max(1, Math.max.apply(null, values));
+        var step = Math.pow(10, Math.floor(Math.log10(max)));
+        var top = Math.ceil(max / step) * step;
+        if (top / step > 5) step *= 2;
+        top = Math.ceil(max / step) * step;
+        var ns = "http://www.w3.org/2000/svg";
+        var svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+        svg.setAttribute("role", "img");
+        svg.setAttribute("aria-label", labels.length + "일 막대 그래프, 합계 " + fmt(sum(values)) + unit);
+        function add(tag, attrs, parent) {
+            var n = document.createElementNS(ns, tag);
+            Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+            (parent || svg).append(n);
+            return n;
+        }
+        var ph = H - T - B, pw = W - L - R;
+        for (var v = 0; v <= top; v += step) {
+            var y = T + ph - v / top * ph;
+            add("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: v === 0 ? "#cfcabd" : "#ece8df", "stroke-width": 1 });
+            var t = add("text", { x: L - 6, y: y + 3.5, "text-anchor": "end" });
+            t.textContent = fmt(v);
+        }
+        var n = values.length, slot = pw / n, bw = Math.max(2, Math.min(22, slot - 2));
+        var every = n <= 10 ? 1 : n <= 31 ? 5 : 15;
+        values.forEach(function (val, i) {
+            var g = add("g", {});
+            var x = L + i * slot + (slot - bw) / 2, h = val / top * ph;
+            add("rect", { class: "db-hit", x: L + i * slot, y: T, width: slot, height: ph }, g);
+            if (val > 0) {
+                var r = Math.min(4, bw / 2, h);
+                var y0 = T + ph, y1 = y0 - h;
+                add("path", { class: "db-bar", d: "M" + x + "," + y0 + "V" + (y1 + r) + "Q" + x + "," + y1 + " " + (x + r) + "," + y1 +
+                    "H" + (x + bw - r) + "Q" + (x + bw) + "," + y1 + " " + (x + bw) + "," + (y1 + r) + "V" + y0 + "Z" }, g);
+            }
+            if (i % every === 0 || i === n - 1) {
+                var lt = add("text", { x: L + i * slot + slot / 2, y: H - 6, "text-anchor": "middle" });
+                lt.textContent = labels[i].slice(5).replace("-", "/");
+            }
+            g.addEventListener("mousemove", function (e) { showTip(e, labels[i] + " · " + fmt(val) + unit); });
+            g.addEventListener("mouseleave", hideTip);
+        });
+        host.replaceChildren(svg);
+    }
+
+    // Horizontal bars for "which ones": label, bar, value. Sorted, largest first.
+    function hbars(host, rows, unit) {
+        rows = rows.filter(function (r) { return r[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; });
+        if (!rows.length) { host.innerHTML = '<p class="db-empty">아직 기록이 없습니다.</p>'; return; }
+        var max = rows[0][1], ul = document.createElement("ul");
+        ul.className = "db-hbars";
+        rows.forEach(function (r) {
+            var li = document.createElement("li");
+            var name = document.createElement("span");
+            name.textContent = r[0];
+            var track = document.createElement("div");
+            track.className = "db-track";
+            var fill = document.createElement("div");
+            fill.className = "db-fill";
+            fill.style.width = (r[1] / max * 100).toFixed(1) + "%";
+            track.append(fill);
+            var val = document.createElement("em");
+            val.textContent = fmt(r[1]) + unit;
+            li.append(name, track, val);
+            ul.append(li);
+        });
+        host.replaceChildren(ul);
+    }
+
+    function drawDash() {
+        if (!dash) return;
+        var list = days(RANGE), today = list[list.length - 1], yesterday = list[list.length - 2];
+        var vis = dash.visits, ev = dash.events, ads = dash.ads, st = dash.stats;
+        function visitors(d) { return (vis[d] && vis[d].visitors) || 0; }
+        function views(d) { return vis[d] && vis[d].pages ? sum(Object.values(vis[d].pages)) : 0; }
+        function adSum(d, key) { return sum(Object.keys(ads).map(function (id) { return (ads[id][d] && ads[id][d][key]) || 0; })); }
+        var wishDay = (st.day || {});
+
+        $("tVisitors").textContent = fmt(visitors(today));
+        $("tVisitorsY").textContent = vs(visitors(today), visitors(yesterday));
+        $("tViews").textContent = fmt(views(today));
+        $("tViewsY").textContent = vs(views(today), views(yesterday));
+        $("statToday").textContent = fmt(wishDay[today]);
+        $("tWishTotal").textContent = "전체 " + fmt(st.total);
+        $("tAdViews").textContent = fmt(adSum(today, "views"));
+        $("tAdClicks").textContent = "클릭 " + fmt(adSum(today, "clicks"));
+
+        var vVals = list.map(visitors), wVals = list.map(function (d) { return wishDay[d] || 0; }), aVals = list.map(function (d) { return adSum(d, "views"); });
+        $("subVisitors").textContent = "최근 " + RANGE + "일 합계 " + fmt(sum(vVals)) + "명 · 하루 평균 " + fmt(Math.round(sum(vVals) / RANGE)) + "명";
+        $("subWishes").textContent = "최근 " + RANGE + "일 합계 " + fmt(sum(wVals)) + "개";
+        $("subAds").textContent = "최근 " + RANGE + "일 합계 " + fmt(sum(aVals)) + "회";
+        barChart($("chVisitors"), list, vVals, "명");
+        barChart($("chWishes"), list, wVals, "개");
+        barChart($("chAds"), list, aVals, "회");
+
+        // ad table
+        var rows = Object.keys(Object.assign({}, dash.adInfo, ads)).map(function (id) {
+            var v = sum(list.map(function (d) { return (ads[id] && ads[id][d] && ads[id][d].views) || 0; }));
+            var c = sum(list.map(function (d) { return (ads[id] && ads[id][d] && ads[id][d].clicks) || 0; }));
+            return { id: id, info: dash.adInfo[id], v: v, c: c };
+        }).sort(function (a, b) { return b.v - a.v; });
+        if (!rows.length) $("tbAds").innerHTML = '<p class="db-empty">아직 광고가 없습니다.</p>';
+        else {
+            var tb = document.createElement("table");
+            tb.className = "db-table";
+            tb.innerHTML = "<thead><tr><th>광고</th><th>노출</th><th>클릭</th><th>클릭률</th></tr></thead>";
+            var body = document.createElement("tbody");
+            rows.forEach(function (r) {
+                var tr = document.createElement("tr");
+                var name = document.createElement("td");
+                var wrap = document.createElement("div");
+                wrap.className = "db-ad";
+                if (r.info && r.info.linkImage) { var im = document.createElement("img"); im.src = r.info.linkImage; im.alt = ""; wrap.append(im); }
+                var tx = document.createElement("span");
+                tx.textContent = r.info ? r.info.title : r.id + " (목록에 없음)";
+                wrap.append(tx);
+                name.append(wrap);
+                tr.append(name);
+                [fmt(r.v), fmt(r.c), r.v ? (r.c / r.v * 100).toFixed(1) + "%" : "-"].forEach(function (t) {
+                    var td = document.createElement("td"); td.textContent = t; tr.append(td);
+                });
+                body.append(tr);
+            });
+            tb.append(body);
+            $("tbAds").replaceChildren(tb);
+        }
+
+        hbars($("hbRegions"), Object.entries(st.region || {}).map(function (e) {
+            return [(COUNTRY ? COUNTRY.of(e[0]) : e[0]) + " " + e[0], e[1]];
+        }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 12), "개");
+
+        var pages = {};
+        list.forEach(function (d) { if (vis[d] && vis[d].pages) Object.keys(vis[d].pages).forEach(function (k) { pages[k] = (pages[k] || 0) + vis[d].pages[k]; }); });
+        hbars($("hbPages"), Object.keys(pages).map(function (k) { return [PAGE_NAMES[k] || k, pages[k]]; }), "회");
+
+        var evs = {};
+        list.forEach(function (d) { if (ev[d]) Object.keys(ev[d]).forEach(function (k) { evs[k] = (evs[k] || 0) + ev[d][k]; }); });
+        hbars($("hbEvents"), Object.keys(evs).map(function (k) { return [EVENT_NAMES[k] || k, evs[k]]; }), "회");
+    }
+
+    function loadDash() {
+        var from = days(90)[0];
+        return Promise.all([
+            db.ref("visits").orderByKey().startAt(from).once("value"),
+            db.ref("events").orderByKey().startAt(from).once("value"),
+            db.ref("ads").once("value"),
+            db.ref("stats").once("value"),
+            fetch("/ads/ads.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).catch(function () { return { ads: [] }; })
+        ]).then(function (r) {
+            var info = {};
+            (r[4].ads || []).forEach(function (a) { info[a.id] = a; });
+            dash = { visits: r[0].val() || {}, events: r[1].val() || {}, ads: r[2].val() || {}, stats: r[3].val() || {}, adInfo: info };
+            drawDash();
+        });
+    }
+
+    document.querySelectorAll("[data-range]").forEach(function (b) {
+        b.addEventListener("click", function () {
+            RANGE = Number(b.getAttribute("data-range"));
+            document.querySelectorAll("[data-range]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+            drawDash();
+        });
+    });
+
     function fail(err) {
         $("status").textContent = "불러오지 못했습니다: " + (err && err.message ? err.message : err);
     }
@@ -163,17 +431,10 @@
             moderation = r[1].val() || {};
             counts = r[2].val() || {};
             reports = r[3].val() || {};
-            var stats = r[4].val() || {};
-            var midnight = new Date(); midnight.setHours(0, 0, 0, 0);
-            $("statTotal").textContent = (stats.total || 0).toLocaleString("ko-KR");
-            $("statToday").textContent = wishes.filter(function (w) { return w.created >= midnight.getTime(); }).length.toLocaleString("ko-KR");
             $("statOnline").textContent = r[5].numChildren().toLocaleString("ko-KR");
             $("statFlagged").textContent = Object.keys(counts).length.toLocaleString("ko-KR");
-            var regions = Object.entries(stats.region || {}).sort(function (a, b) { return b[1] - a[1]; });
-            $("statRegions").textContent = regions.length
-                ? "나라별: " + regions.map(function (e) { return e[0] + " " + e[1]; }).join(" · ")
-                : "나라별: 아직 없음";
             render();
+            return loadDash();
         }).catch(fail);
     }
 

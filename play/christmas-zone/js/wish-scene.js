@@ -27,7 +27,9 @@
         ],
         parallax: 14,                   // px the scene shifts with the pointer
         santaFirst: 2500, santaEvery: [16000, 26000], santaFlight: 15000,
-        giftLifetime: 20000
+        giftLifetime: 25000,
+        santaClicksPerGift: 3,   // clicks on Santa before he drops a gift
+        giftsPerFlight: 1        // gifts per trip across the sky
     };
 
     var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -245,7 +247,7 @@
     function startFlight() {
         if (document.hidden) { scheduleSanta(4000); return; }
         var leftToRight = Math.random() > 0.35;
-        flight = { start: performance.now(), dir: leftToRight ? 1 : -1, baseY: Math.max(120, H * (0.2 + Math.random() * 0.12)), drops: 0 };
+        flight = { start: performance.now(), dir: leftToRight ? 1 : -1, baseY: Math.max(120, H * (0.2 + Math.random() * 0.12)), drops: 0, clicks: 0 };
         el.santa.hidden = false;
         el.santa.classList.toggle("is-flipped", !leftToRight);
     }
@@ -308,7 +310,7 @@
     }
 
     function dropGift() {
-        if (!flight || flight.drops >= 3) return;
+        if (!flight || flight.drops >= TUNING.giftsPerFlight) return;
         flight.drops++;
         var s = santaPos(performance.now());
         var gift = document.createElement("button");
@@ -328,10 +330,12 @@
         };
         gift.addEventListener("click", function () {
             if (!g.landed) return;
-            burst(g.x + 26, g.y + 24, 0.6);
+            burst(g.x + 26, g.y + 24, 0.9);
+            sparkle(g.x + 27, g.y + 27, 16);
             removeGift(g);
-            cb.onGift && cb.onGift();
+            cb.onGift && cb.onGift({ x: g.x + 27, y: g.y + 27 });
         });
+        if (window.ullimTrack) ullimTrack("gift_drop");
         gifts.push(g);
     }
 
@@ -573,7 +577,16 @@
             pointer.ty = (e.clientY / H - 0.5) * 2;
         });
 
-        el.santa.addEventListener("click", function () { dropGift(); shake(el.santa, "is-ho"); });
+        // Santa wobbles on every click; after a few clicks he lets a gift fall.
+        el.santa.addEventListener("click", function () {
+            shake(el.santa, "is-ho");
+            if (window.ullimTrack) ullimTrack("santa_click");
+            if (!flight) return;
+            flight.clicks++;
+            var s = santaPos(performance.now());
+            sparkle(s.x + el.santa.offsetWidth * 0.5, s.y + el.santa.offsetHeight * 0.5, 5);
+            if (flight.clicks % TUNING.santaClicksPerGift === 0) dropGift();
+        });
         el.tree.addEventListener("click", function () { shake(el.tree, "is-shiver"); cb.onTree && cb.onTree(); });
         el.globe.addEventListener("click", function () { shake(el.globe, "is-shake"); blizzard(6000); });
 

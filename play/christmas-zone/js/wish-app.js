@@ -239,8 +239,73 @@
     }
 
     // ---------- gift ----------
-    function openGift() {
+    var lastAd = "";
+    function openGift(from) {
+        if (window.UllimAds) {
+            UllimAds.load().then(function (ads) {
+                if (ads.length) revealAd(UllimAds.pick(ads, lastAd), from);
+                else openBlessing();
+            });
+            track("gift_open");
+            return;
+        }
+        openBlessing();
         track("gift_open");
+    }
+
+    // Card reveal: the card flies out of the gift spinning, then turns to its face (the ad).
+    function revealAd(ad, from) {
+        lastAd = ad.id;
+        var box = document.createElement("div");
+        box.className = "greveal";
+        box.setAttribute("role", "dialog");
+        box.setAttribute("aria-modal", "true");
+        box.setAttribute("aria-label", ad.title);
+        var rays = document.createElement("div");
+        rays.className = "greveal-rays";
+        var stage = document.createElement("div");
+        stage.className = "greveal-stage";
+        var cardEl = document.createElement("div");
+        cardEl.className = "greveal-card";
+        var back = document.createElement("div");
+        back.className = "greveal-back";
+        back.innerHTML = '<span class="greveal-star">✦</span>';
+        var front = document.createElement("div");
+        front.className = "greveal-front";
+        front.append(UllimAds.card(ad, { lang: WishI18n.lang, placement: "santa_gift", track: true }));
+        cardEl.append(back, front);
+        stage.append(cardEl);
+        var close = document.createElement("button");
+        close.type = "button";
+        close.className = "wbtn greveal-close";
+        close.textContent = t("close");
+        box.append(rays, stage, close);
+        document.body.append(box);
+
+        var cx = innerWidth / 2, cy = innerHeight / 2;
+        if (from) {
+            stage.style.setProperty("--fx", (from.x - cx).toFixed(0) + "px");
+            stage.style.setProperty("--fy", (from.y - cy).toFixed(0) + "px");
+        }
+        requestAnimationFrame(function () { box.classList.add("is-on"); });
+        setTimeout(function () {
+            box.classList.add("is-shown");
+            if (!WishScene.reduceMotion) WishScene.burst(cx, cy, 1.4);
+            close.focus({ preventScroll: true });
+        }, WishScene.reduceMotion ? 50 : 1500);
+
+        function shut() {
+            box.classList.remove("is-on");
+            document.removeEventListener("keydown", onKey);
+            setTimeout(function () { box.remove(); }, 350);
+        }
+        function onKey(e) { if (e.key === "Escape") shut(); }
+        close.addEventListener("click", shut);
+        box.addEventListener("click", function (e) { if (e.target === box || e.target === rays) shut(); });
+        document.addEventListener("keydown", onKey);
+    }
+
+    function openBlessing() {
         var list = t("blessings");
         $("giftText").textContent = list[Math.floor(Math.random() * list.length)];
         $("giftDialog").showModal();
@@ -340,6 +405,10 @@
         });
         bind();
         renderPresence();
+        // The write-a-wish card opens on its own shortly after arrival, so visitors can start right away.
+        setTimeout(function () {
+            if (!compose.open && !document.querySelector("dialog[open]")) openCompose();
+        }, 1200);
 
         WishScene.init({
             onOpenWish: function (wish) { openReader(wish, "fromSky"); },

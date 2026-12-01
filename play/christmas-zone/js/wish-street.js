@@ -41,7 +41,7 @@
         ground: { "bg-wide": [0.77, 0.96], "bg-tall": [0.72, 0.9] },   // band of the square where cards land
         walk:  { "bg-wide": { v: 0.86, h: 0.16 }, "bg-tall": { v: 0.8, h: 0.09 } },
         heapBits: [34, 64],     // paper scraps that make the heap's shape (grows with the total, up to the 2nd number)
-        heapSize: 1.7,          // the heap is this much bigger than a card lying at the same spot
+        heapSize: { "bg-wide": 2.4, "bg-tall": 1.8 },          // the heap is this much bigger than a card lying at the same spot
         heapKeep: 200,          // swept wishes remembered for clicks
         groundMax: 24,          // more than this: the oldest card on the ground fades away
         autoSweepAt: 10,        // this many cards on the ground → the sweeper comes
@@ -108,7 +108,7 @@
         }
         if (heapEl) {
             var spot = pick(TUNING.heap, v), q = toScreen(v, spot.u, spot.v);
-            heapPos = { x: q.x, y: q.y, s: scaleAt(v, q.y) * TUNING.heapSize };
+            heapPos = { x: q.x, y: q.y, s: scaleAt(v, q.y) * pick(TUNING.heapSize, v) };
             q.x = Math.min(q.x + 200 * heapPos.s * TUNING.heapShift, W - 110 * heapPos.s);   // 200 = heap width in CSS
             if (broomHome) q.x = Math.min(q.x, broomHome.x - 100 * heapPos.s - 24);           // never covers the broom
             heapPos.x = q.x;

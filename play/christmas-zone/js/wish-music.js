@@ -30,9 +30,10 @@
     try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
     var volume = typeof saved.volume === "number" ? saved.volume : 0.45;
     var muted = !!saved.muted;
+    var stopped = !!saved.stopped;     // the visitor paused the music last time: no autoplay
 
     function remember() {
-        try { localStorage.setItem(KEY, JSON.stringify({ volume: volume, muted: muted })); } catch (e) {}
+        try { localStorage.setItem(KEY, JSON.stringify({ volume: volume, muted: muted, stopped: stopped })); } catch (e) {}
     }
 
     function applyVolume() {
@@ -86,7 +87,23 @@
     playBtn.addEventListener("click", function () {
         if (audio.paused) { play(); if (window.ullimTrack) ullimTrack("music_play", { track: tracks[index] && tracks[index].title }); }
         else audio.pause();
+        setTimeout(function () { stopped = audio.paused; remember(); }, 300);   // remember "stopped by the visitor"
     });
+
+    // Autoplay: browsers only allow sound after the visitor touches the page, so the music
+    // starts with the first click, tap or key anywhere (unless they stopped it last time).
+    function autoStart() {
+        if (stopped || !tracks.length || !audio.paused) return;
+        audio.play().then(function () { off(); }).catch(function () {});
+    }
+    function onFirst(e) {
+        if (playBtn.contains(e.target)) { off(); return; }   // the record button handles itself
+        autoStart();
+    }
+    function off() {
+        ["pointerdown", "keydown", "touchstart"].forEach(function (n) { document.removeEventListener(n, onFirst, true); });
+    }
+    ["pointerdown", "keydown", "touchstart"].forEach(function (n) { document.addEventListener(n, onFirst, true); });
     muteBtn.addEventListener("click", function () {
         if (volume === 0) { volume = 0.45; muted = false; } else muted = !muted;
         applyVolume();
@@ -134,5 +151,6 @@
             applyVolume();
             show(Math.floor(Math.random() * tracks.length));
             box.hidden = false;
+            autoStart();     // works right away if the browser already allows sound on this site
         });
 })();

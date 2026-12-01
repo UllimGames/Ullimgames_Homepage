@@ -1,0 +1,37 @@
+/* Ad card template (/ads/ad-card.js). One look for every ad: picture, company, title, short text, link button. */
+.uad {
+    position: relative;
+    width: min(300px, 82vw);
+    border-radius: 18px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #fffaf0, #f6ecd8);
+    color: #2a2216;
+    box-shadow: 0 0 0 1.5px rgba(201, 152, 60, .85), 0 0 0 5px rgba(255, 244, 214, .9), 0 0 0 6.5px rgba(201, 152, 60, .55), 0 18px 40px rgba(0, 0, 0, .45);
+    font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+    text-align: left;
+}
+.uad-media { aspect-ratio: 16 / 10; background: #1d1810; overflow: hidden; }
+.uad-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.uad-tag {
+    position: absolute; top: 10px; right: 10px;
+    padding: 2px 7px; border-radius: 6px;
+    font: 700 10.5px/1.4 system-ui, sans-serif; letter-spacing: .06em;
+    color: #fff; background: rgba(20, 14, 6, .62);
+}
+.uad-body { padding: 14px 16px 16px; }
+.uad-company { margin: 0 0 2px; font-size: 12px; font-weight: 600; color: #8a6a2c; letter-spacing: .02em; }
+.uad-title { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.25; color: #2a2216; }
+.uad-text { margin: 6px 0 0; font-size: 13.5px; line-height: 1.5; color: #574a36; word-break: keep-all; }
+.uad-link {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 14px; padding: 8px 12px 8px 8px;
+    border-radius: 14px;
+    background: #2a2216; color: #fff3d6;
+    text-decoration: none; font-weight: 700; font-size: 14px;
+    transition: transform .15s, background .15s;
+}
+.uad-link:hover, .uad-link:focus-visible { background: #3b2f1d; transform: translateY(-1px); }
+.uad-link:focus-visible { outline: 2px solid #e9c46a; outline-offset: 2px; }
+.uad-icon { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; flex: none; box-shadow: 0 0 0 1px rgba(255, 243, 214, .25); }
+.uad-link-text { flex: 1; min-width: 0; }
+.uad-arrow { font-size: 22px; line-height: 1; color: #e9c46a; }

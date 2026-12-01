@@ -9,6 +9,13 @@
  * - Not counted on localhost, so testing does not add fake visitors.
  *
  * Page code can send its own events:  window.ullimTrack("wish_sent", { region: "KR" })
+ *
+ * Our own counters (Firebase, shown on /admin/wishes.html right away; Google Analytics lags a day):
+ *   visits/<day>/visitors          browsers that opened any page that day (once per browser per day)
+ *   visits/<day>/pages/<page>      page opens
+ *   events/<day>/<name>            play actions in COUNTED below
+ *   ads/<ad id>/<day>/views|clicks ad cards shown / links pressed (view_promotion / select_promotion)
+ * Days are Korean dates (Asia/Seoul). Not counted on localhost unless the address has ?count=1.
  */
 (function () {
     "use strict";
@@ -33,9 +40,48 @@
     try { saved = localStorage.getItem(KEY); } catch (e) {}
     if (saved === "granted" || saved === "denied") gtag("consent", "update", { analytics_storage: saved });
 
+    // ---------- our own counters (Firebase Realtime Database, plain HTTPS) ----------
+    var DB = "https://ullimgames-ee784-default-rtdb.asia-southeast1.firebasedatabase.app";
+    var COUNT = !LOCAL || /[?&]count=1\b/.test(location.search);
+    var COUNTED = ["wish_sent", "wish_open_random", "wish_report", "gift_open", "santa_click", "gift_drop",
+        "broom_sweep", "globe_click", "music_play", "snowglobe_shake", "tree_stats"];
+
+    function day() {
+        try { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date()); }
+        catch (e) { return new Date().toISOString().slice(0, 10); }
+    }
+
+    function bump(path) {
+        if (!COUNT || !window.fetch) return;
+        fetch(DB + "/" + path + ".json", {
+            method: "PUT",
+            body: JSON.stringify({ ".sv": { "increment": 1 } }),
+            keepalive: true
+        }).catch(function () {});
+    }
+
+    function pageKey() {
+        var k = location.pathname.replace(/index\.html$/, "").replace(/\.html$/, "").replace(/^\/+|\/+$/g, "").replace(/\//g, "-");
+        return (k || "home").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40) || "home";
+    }
+
+    (function countVisit() {
+        if (/^\/admin\//.test(location.pathname)) return;
+        var today = day();
+        bump("visits/" + today + "/pages/" + pageKey());
+        var seen = null;
+        try { seen = localStorage.getItem("ullim-visit-day"); localStorage.setItem("ullim-visit-day", today); } catch (e) {}
+        if (seen !== today) bump("visits/" + today + "/visitors");
+    })();
+
     window.ullimTrack = function (name, params) {
-        if (LOCAL) { if (window.console) console.debug("[analytics]", name, params || {}); return; }
-        gtag("event", name, params || {});
+        params = params || {};
+        if (/^[a-z_]{1,40}$/.test(name) && COUNTED.indexOf(name) >= 0) bump("events/" + day() + "/" + name);
+        var adId = /^[a-z0-9-]{1,40}$/i.test(params.promotion_id || "") ? params.promotion_id : "";
+        if (adId && name === "view_promotion") bump("ads/" + adId + "/" + day() + "/views");
+        if (adId && name === "select_promotion") bump("ads/" + adId + "/" + day() + "/clicks");
+        if (LOCAL) { if (window.console) console.debug("[analytics]", name, params); return; }
+        gtag("event", name, params);
     };
 
     if (LOCAL) return;

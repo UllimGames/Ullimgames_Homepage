@@ -20,8 +20,9 @@
 
     var TUNING = {
         // Painted spot of the globe's centre: u = across, v = down, d = diameter (shares of the painting's height).
-        // In the open sky right of the tree. On narrow screens it is pulled in so it stays whole on screen.
-        spot: { "bg-wide": { u: 0.81, v: 0.3, d: 0.22 }, "bg-tall": { u: 0.76, v: 0.22, d: 0.13 } },
+        // In the open sky left of the tree (the right side already has the broom and the heap).
+        // On narrow screens it is pulled in so it stays whole on screen.
+        spot: { "bg-wide": { u: 0.455, v: 0.2, d: 0.2 }, "bg-tall": { u: 0.3, v: 0.38, d: 0.1 } },
         firework: {
             flagCols: 44,        // light particles across the flag (rows follow the flag's 4:3 shape)
             flagWidth: 2.3,      // flag width = this × globe radius
