@@ -201,6 +201,8 @@
                 changes["reports/" + w.id] = null;
                 changes["reportCount/" + w.id] = null;
                 changes["moderation/" + w.id] = null;
+                changes["likes/" + w.id] = null;
+                changes["likeCount/" + w.id] = null;
                 db.ref().update(changes).then(load).catch(fail);
             });
             actions.append(toggle, del);
@@ -215,7 +217,7 @@
         "play-christmas-zone": "크리스마스 존", "play-fruit-valley": "과일 계곡", "privacy": "개인정보처리방침", "terms": "이용약관" };
     var EVENT_NAMES = { wish_sent: "소원 보내기", wish_open_random: "아무 소원 보기", wish_report: "신고", santa_click: "산타 누르기",
         gift_drop: "선물 떨어짐", gift_open: "선물 열기", broom_sweep: "빗자루", globe_click: "지구본", music_play: "음악 재생",
-        snowglobe_shake: "스노우볼", tree_stats: "트리 통계판" };
+        snowglobe_shake: "스노우볼", tree_stats: "트리 통계판", wish_like: "좋아요" };
     var COUNTRY = null;
     try { COUNTRY = new Intl.DisplayNames(["ko"], { type: "region" }); } catch (e) {}
 

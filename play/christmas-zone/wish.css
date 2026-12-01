@@ -1131,6 +1131,35 @@ html:not(.art-known) .wish-globe { visibility: hidden; }
 }
 .read-card .wcard { max-width: 300px; }
 .read-date { display: block; margin-top: 10px; text-align: center; font-size: 13px; color: #8a7f71; }
+.wdialog-gap { flex: 1; }
+.wlike svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; transition: transform .2s; }
+.wlike.is-on { color: #c7333e; border-color: #e7b3b7; background: #fff3f3; }
+.wlike.is-on svg { fill: currentColor; animation: like-pop .35s cubic-bezier(.2, .9, .3, 1.6); }
+@keyframes like-pop { 40% { transform: scale(1.35); } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* tree stats board */
+.wdialog--stats { width: min(94vw, 560px); }
+.stats-total { margin: -8px 0 16px; font-size: 15px; font-weight: 700; color: #6b4d1d; }
+.stats-block { margin-top: 16px; }
+.stats-block h3 { margin: 0 0 8px; font-size: 14px; color: #5d554b; }
+.stats-bars, .stats-liked { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.stats-bars li { display: grid; grid-template-columns: minmax(110px, 38%) 1fr auto; gap: 10px; align-items: center; font-size: 14px; }
+.stats-name { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.stats-name img { width: 20px; height: 15px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12); flex: none; }
+.stats-track { height: 10px; }
+.stats-fill { display: block; height: 100%; border-radius: 0 5px 5px 0; background: linear-gradient(90deg, #c7333e, #e9c46a); }
+.stats-val { font-variant-numeric: tabular-nums; font-size: 13px; color: #5d554b; }
+.stats-empty { font-size: 13.5px; color: #8a7f71; }
+.stats-liked button {
+    display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: center; width: 100%;
+    padding: 10px 12px; border: 1px solid #e4dbcc; border-radius: 12px; background: #fff;
+    font: inherit; text-align: left; cursor: pointer; color: var(--ink);
+}
+.stats-liked button:hover { border-color: #e9c46a; background: #fffaf0; }
+.stats-liked b { font-family: var(--serif); color: #b0802a; text-align: center; }
+.stats-wish { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; }
+.stats-heart { font-size: 13px; font-weight: 700; color: #c7333e; font-variant-numeric: tabular-nums; }
 
 .report-list { display: grid; gap: 8px; }
 .report-list > label {

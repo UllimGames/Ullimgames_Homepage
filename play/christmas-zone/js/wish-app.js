@@ -205,6 +205,128 @@
         $("reportForm").reset();
         $("reportSend").disabled = true;
         if (!reader.open) reader.showModal();
+        showLikes(wish.id);
+    }
+
+    // ---------- likes ----------
+    var likeBusy = false;
+    function paintLike(state) {
+        $("likeCount").textContent = (state.count || 0).toLocaleString(WishI18n.lang);
+        $("likeBtn").setAttribute("aria-pressed", state.mine ? "true" : "false");
+        $("likeBtn").classList.toggle("is-on", !!state.mine);
+    }
+    function showLikes(id) {
+        paintLike({ count: 0, mine: false });
+        api.likeState(id).then(function (s) { if (reading && reading.id === id) paintLike(s); }).catch(function () {});
+    }
+    function toggleLike() {
+        if (!reading || likeBusy) return;
+        var id = reading.id, on = $("likeBtn").getAttribute("aria-pressed") !== "true";
+        var before = Number(($("likeCount").textContent || "0").replace(/[^0-9]/g, "")) || 0;
+        likeBusy = true;
+        paintLike({ count: Math.max(0, before + (on ? 1 : -1)), mine: on });     // show it right away
+        if (on) {
+            var r = $("likeBtn").getBoundingClientRect();
+            WishScene.sparkle(r.left + r.width / 2, r.top + r.height / 2, 8);
+            track("wish_like");
+        }
+        api.like(id, on).then(function (count) {
+            if (reading && reading.id === id) paintLike({ count: count || 0, mine: on });
+        }).catch(function () {
+            if (reading && reading.id === id) paintLike({ count: before, mine: !on });
+        }).then(function () { likeBusy = false; });
+    }
+
+    // ---------- the tree: stats board ----------
+    var TOPIC_ICONS = { family: "👨‍👩‍👧", money: "💰", love: "💕", study: "🎓", gift: "🎁", peace: "🕊️", other: "✨" };
+    var FLAG_URL = "https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/";
+
+    function bars(list, rows, unit) {
+        list.replaceChildren();
+        if (!rows.length) {
+            var none = document.createElement("li");
+            none.className = "stats-empty";
+            none.textContent = t("statsEmpty");
+            list.append(none);
+            return;
+        }
+        var max = rows[0].n;
+        rows.forEach(function (r) {
+            var li = document.createElement("li");
+            var name = document.createElement("span");
+            name.className = "stats-name";
+            if (r.flag) {
+                var img = document.createElement("img");
+                img.src = FLAG_URL + r.flag.toLowerCase() + ".svg";
+                img.alt = "";
+                img.onerror = function () { img.remove(); };
+                name.append(img);
+            }
+            if (r.icon) name.append(r.icon + " ");
+            name.append(r.label);
+            var track = document.createElement("span");
+            track.className = "stats-track";
+            var fill = document.createElement("span");
+            fill.className = "stats-fill";
+            fill.style.width = Math.max(4, r.n / max * 100).toFixed(1) + "%";
+            track.append(fill);
+            var val = document.createElement("span");
+            val.className = "stats-val";
+            val.textContent = r.text || r.n.toLocaleString(WishI18n.lang) + unit;
+            li.append(name, track, val);
+            list.append(li);
+        });
+    }
+
+    function openStats() {
+        track("tree_stats");
+        var dlg = $("statsDialog");
+        $("statsTotal").textContent = t("statsLoading");
+        ["statsCountries", "statsTopics", "statsLiked"].forEach(function (id) { $(id).replaceChildren(); });
+        if (!dlg.open) dlg.showModal();
+        api.stats().then(function (s) {
+            var names = null;
+            try { names = new Intl.DisplayNames([WishI18n.lang], { type: "region" }); } catch (e) {}
+            var regions = Object.keys(s.region).map(function (k) { return { code: k, n: s.region[k] }; })
+                .sort(function (a, b) { return b.n - a.n; });
+            $("statsTotal").textContent = t("statsTotal", {
+                n: (s.total || 0).toLocaleString(WishI18n.lang),
+                c: regions.length.toLocaleString(WishI18n.lang)
+            });
+            bars($("statsCountries"), regions.slice(0, 6).map(function (r) {
+                return { flag: r.code, label: names ? names.of(r.code) : r.code, n: r.n };
+            }), t("statsUnit"));
+            var topicSum = Object.keys(s.topic).reduce(function (a, k) { return a + s.topic[k]; }, 0) || 1;
+            bars($("statsTopics"), Object.keys(s.topic).map(function (k) {
+                return { icon: TOPIC_ICONS[k] || "✨", label: t("topic_" + k), n: s.topic[k], text: Math.round(s.topic[k] / topicSum * 100) + "%" };
+            }).sort(function (a, b) { return b.n - a.n; }), "");
+            var liked = $("statsLiked");
+            liked.replaceChildren();
+            var top = s.top.filter(allowed);
+            if (!top.length) {
+                var none = document.createElement("li");
+                none.className = "stats-empty";
+                none.textContent = t("statsNoLikes");
+                liked.append(none);
+            }
+            top.forEach(function (w, i) {
+                var li = document.createElement("li");
+                var btn = document.createElement("button");
+                btn.type = "button";
+                var rank = document.createElement("b");
+                rank.textContent = String(i + 1);
+                var text = document.createElement("span");
+                text.className = "stats-wish";
+                text.textContent = w.text;
+                var heart = document.createElement("span");
+                heart.className = "stats-heart";
+                heart.textContent = "♥ " + (w.likes || 0).toLocaleString(WishI18n.lang);
+                btn.append(rank, text, heart);
+                btn.addEventListener("click", function () { $("statsDialog").close(); openReader(w, "fromTree"); });
+                li.append(btn);
+                liked.append(li);
+            });
+        }).catch(function () { $("statsTotal").textContent = t("errNetwork"); });
     }
 
     function openRandom() {
@@ -366,6 +488,8 @@
         });
 
         $("readClose").addEventListener("click", function () { reader.close(); });
+        $("likeBtn").addEventListener("click", toggleLike);
+        $("statsClose").addEventListener("click", function () { $("statsDialog").close(); });
         $("reportOpen").addEventListener("click", function () {
             $("readView").hidden = true;
             $("reportView").hidden = false;
@@ -412,7 +536,8 @@
 
         WishScene.init({
             onOpenWish: function (wish) { openReader(wish, "fromSky"); },
-            onTree: openRandom,
+            onTree: openStats,
+            onRandom: openRandom,
             onGift: openGift
         });
 

@@ -3,7 +3,7 @@
  * Santa's sleigh, gifts, tree and snow globe. Rules and server calls live in wish-app.js.
  * Numbers worth tuning are in TUNING.
  *
- * WishScene.init({ onOpenWish(wish), onTree(), onGift() })
+ * WishScene.init({ onOpenWish(wish), onTree(), onRandom(), onGift() })   onTree: stats board, onRandom: the card heap
  * WishScene.setPool(wishes) / addWish(wish) / removeWish(id)
  * WishScene.blizzard(ms)            heavy snow for a while
  * WishScene.starPoint()             {x, y} of the tree star on screen
@@ -538,7 +538,7 @@
         if (window.WishGlobe) WishGlobe.init();
         if (window.WishStreet) WishStreet.init({
             onOpenWish: function (w) { cb.onOpenWish && cb.onOpenWish(w); },
-            onRandom: function () { cb.onTree && cb.onTree(); }
+            onRandom: function () { (cb.onRandom || cb.onTree)(); }
         });
         resize();
     }

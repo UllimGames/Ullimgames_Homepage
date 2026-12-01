@@ -44,7 +44,7 @@
     var DB = "https://ullimgames-ee784-default-rtdb.asia-southeast1.firebasedatabase.app";
     var COUNT = !LOCAL || /[?&]count=1\b/.test(location.search);
     var COUNTED = ["wish_sent", "wish_open_random", "wish_report", "gift_open", "santa_click", "gift_drop",
-        "broom_sweep", "globe_click", "music_play", "snowglobe_shake", "tree_stats"];
+        "broom_sweep", "globe_click", "music_play", "snowglobe_shake", "tree_stats", "wish_like"];
 
     function day() {
         try { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date()); }

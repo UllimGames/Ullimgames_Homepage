@@ -6,6 +6,10 @@
  *   WishBackend.send(card)             → Promise<wish>    rejects with Error(code) (empty, long, contact, language, spam, rate, network)
  *   WishBackend.report(id, reason)     → Promise
  *   WishBackend.listen(handlers)       handlers: onWish(wish), onHide(id), onPresence(n), onStatus("live" | "connecting" | "offline")
+ *   WishBackend.likeState(id)          → Promise<{ count, mine }>
+ *   WishBackend.like(id, on)           → Promise<count>   add (on = true) or take back this visitor's like
+ *   WishBackend.stats()                → Promise<{ total, region: {KR: n}, topic: {family: n}, top: [wish + likes] }>
+ *   WishBackend.topicsOf(text)         → ["family", "money", …]   (keyword guess, see TOPICS)
  *
  * wish = { id, text, name, art, paper, seal, region, lang, created }
  *
@@ -86,6 +90,25 @@
     function koreanDay() {
         try { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date()); }
         catch (e) { return new Date().toISOString().slice(0, 10); }
+    }
+
+    // ---------- what a wish is about (keyword guess; Claude re-checks the list now and then) ----------
+    // Keys are stored with each wish and counted in stats/topic. Words are matched inside the lower-cased text.
+    var TOPICS = [
+        { id: "family", words: ["가족", "엄마", "아빠", "부모", "어머니", "아버지", "할머니", "할아버지", "동생", "언니", "오빠", "누나", "형", "아들", "딸", "아이들", "건강", "아프지", "아프지 않", "장수", "무병", "family", "mom", "dad", "mother", "father", "parents", "grandma", "grandpa", "kids", "children", "health", "healthy", "家族", "健康", "お母さん", "お父さん", "家人", "身体", "familia", "salud", "famille", "santé", "familie", "gesund", "família", "saúde"] },
+        { id: "money", words: ["돈", "부자", "로또", "복권", "억", "월급", "연봉", "대박", "재산", "주식", "코인", "money", "rich", "lottery", "lotto", "wealth", "millionaire", "salary", "お金", "金持ち", "宝くじ", "钱", "发财", "彩票", "dinero", "rico", "lotería", "argent", "riche", "geld", "reich", "dinheiro", "rico"] },
+        { id: "love", words: ["사랑", "연애", "여자친구", "남자친구", "여친", "남친", "결혼", "커플", "애인", "짝", "고백", "love", "girlfriend", "boyfriend", "marry", "married", "wedding", "crush", "partner", "恋人", "彼女", "彼氏", "結婚", "恋愛", "爱情", "女朋友", "男朋友", "结婚", "amor", "novia", "novio", "boda", "amour", "mariage", "liebe", "freundin", "freund", "hochzeit", "namorada", "namorado", "casamento"] },
+        { id: "study", words: ["합격", "시험", "수능", "대학", "취업", "취직", "승진", "자격증", "공부", "성적", "면접", "이직", "pass", "exam", "college", "university", "job", "promotion", "interview", "grades", "school", "合格", "試験", "就職", "受験", "考试", "大学", "工作", "examen", "trabajo", "universidad", "emploi", "prüfung", "arbeit", "prova", "emprego", "faculdade"] },
+        { id: "gift", words: ["갖고 싶", "가지고 싶", "사고 싶", "받고 싶", "선물", "아이폰", "갤럭시", "닌텐도", "플스", "게임기", "노트북", "강아지", "고양이", "want a", "i want", "wish for a", "gift", "present", "iphone", "nintendo", "playstation", "ps5", "puppy", "kitten", "欲しい", "プレゼント", "想要", "礼物", "regalo", "cadeau", "geschenk", "presente"] },
+        { id: "peace", words: ["평화", "전쟁", "세계", "세상", "지구", "모두가 행복", "모두 행복", "peace", "war", "world", "everyone happy", "planet", "平和", "世界", "和平", "paz", "mundo", "paix", "monde", "frieden", "welt"] }
+    ];
+
+    function topicsOf(text) {
+        var s = " " + String(text || "").toLowerCase() + " ";
+        var found = TOPICS.filter(function (t) {
+            return t.words.some(function (w) { return s.indexOf(w) >= 0; });
+        }).map(function (t) { return t.id; });
+        return found.length ? found.slice(0, 3) : ["other"];
     }
 
     function int(value, low, high) {
@@ -215,7 +238,8 @@
                         text: c.text, name: c.name,
                         art: int(card.art, 0, 7), paper: int(card.paper, 0, 5), seal: int(card.seal, 0, 5),
                         region: region, lang: /^[a-z]{2}$/.test(card.lang || "") ? card.lang : "",
-                        created: TS, uid: user.uid
+                        created: TS, uid: user.uid,
+                        topics: topicsOf(c.text).join(",")
                     };
                     var changes = {};
                     changes["wishes/" + id] = data;
@@ -223,6 +247,7 @@
                     changes["stats/total"] = PLUS_ONE;
                     if (region) changes["stats/region/" + region] = PLUS_ONE;
                     changes["stats/day/" + koreanDay()] = PLUS_ONE;      // wishes per day (admin charts)
+                    data.topics.split(",").forEach(function (t) { changes["stats/topic/" + t] = PLUS_ONE; });
                     return patch(changes).then(function () {
                         lastSend = Date.now();
                         var w = toWish(id, Object.assign({}, data, { created: Date.now() }));
@@ -235,6 +260,43 @@
                             throw e2;
                         }
                         throw err;
+                    });
+                });
+            },
+
+            likeState: function (id) {
+                return Promise.all([
+                    getJSON("likeCount/" + id).catch(function () { return 0; }),
+                    signedIn.then(function (user) {
+                        if (!user) return false;
+                        return db.ref("likes/" + id + "/" + user.uid).once("value").then(function (s) { return s.val() === true; }).catch(function () { return false; });
+                    })
+                ]).then(function (r) { return { count: r[0] || 0, mine: r[1] }; });
+            },
+
+            like: function (id, on) {
+                return signedIn.then(function (user) {
+                    if (!user) throw new Error("network");
+                    var changes = {};
+                    changes["likes/" + id + "/" + user.uid] = on ? true : null;
+                    changes["likeCount/" + id] = { ".sv": { "increment": on ? 1 : -1 } };
+                    return patch(changes);
+                }).then(function () { return getJSON("likeCount/" + id); });
+            },
+
+            stats: function () {
+                return Promise.all([getJSON("stats"), getJSON("likeCount"), loadModeration()]).then(function (r) {
+                    var st = r[0] || {}, likes = r[1] || {};
+                    var ids = Object.keys(likes).filter(function (id) { return likes[id] > 0 && !hidden(id); })
+                        .sort(function (a, b) { return likes[b] - likes[a]; }).slice(0, 5);
+                    return Promise.all(ids.map(function (id) {
+                        return getJSON("wishes/" + id).then(function (v) {
+                            var w = toWish(id, v);
+                            if (w) w.likes = likes[id];
+                            return w;
+                        }).catch(function () { return null; });
+                    })).then(function (top) {
+                        return { total: st.total || 0, region: st.region || {}, topic: st.topic || {}, top: top.filter(Boolean) };
                     });
                 });
             },
@@ -391,8 +453,14 @@
         }
     };
 
+    // The local test server has no likes or stats: harmless stand-ins.
+    local.likeState = function () { return Promise.resolve({ count: 0, mine: false }); };
+    local.like = function (id, on) { return Promise.resolve(on ? 1 : 0); };
+    local.stats = function () { return Promise.resolve({ total: 0, region: {}, topic: {}, top: [] }); };
+
     var useLocal = /[?&]backend=local\b/.test(location.search) || !window.firebase || !window.ULLIM_FIREBASE;
     window.WishBackend = useLocal ? local : makeFirebase(window.ULLIM_FIREBASE);
     window.WishBackend.clientId = clientId;
     window.WishBackend.checkWish = checkWish;
+    window.WishBackend.topicsOf = topicsOf;
 })();

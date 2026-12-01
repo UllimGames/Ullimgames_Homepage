@@ -39,6 +39,9 @@
         },
         "$other": {
           ".validate": false
+        },
+        "topics": {
+          ".validate": "newData.isString() && newData.val().matches(/^[a-z,]{0,60}$/)"
         }
       }
     },
@@ -65,6 +68,12 @@
         "$day": {
           ".write": "auth != null && (newData.exists() || root.child('admins').child(auth.uid).val() === true)",
           ".validate": "$day.matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/) && newData.isNumber() && ((newData.val() === (data.exists() ? data.val() : 0) + 1 && newData.parent().parent().parent().child('rate').child(auth.uid).val() === now) || root.child('admins').child(auth.uid).val() === true)"
+        }
+      },
+      "topic": {
+        "$topic": {
+          ".write": "auth != null && (newData.exists() || root.child('admins').child(auth.uid).val() === true)",
+          ".validate": "$topic.matches(/^[a-z]{2,12}$/) && newData.isNumber() && ((newData.val() === (data.exists() ? data.val() : 0) + 1 && newData.parent().parent().parent().child('rate').child(auth.uid).val() === now) || root.child('admins').child(auth.uid).val() === true)"
         }
       }
     },
@@ -151,6 +160,23 @@
             ".validate": false
           }
         }
+      }
+    },
+    "likes": {
+      "$wish": {
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid && ((newData.exists() && !data.exists() && root.child('wishes').child($wish).exists() && newData.parent().parent().parent().child('likeCount').child($wish).val() === (root.child('likeCount').child($wish).exists() ? root.child('likeCount').child($wish).val() : 0) + 1) || (!newData.exists() && data.exists() && newData.parent().parent().parent().child('likeCount').child($wish).val() === (root.child('likeCount').child($wish).exists() ? root.child('likeCount').child($wish).val() : 0) - 1))",
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+    "likeCount": {
+      ".read": true,
+      "$wish": {
+        ".write": "auth != null && (newData.exists() || root.child('admins').child(auth.uid).val() === true)",
+        ".validate": "newData.isNumber() && newData.val() >= 0 && ((newData.val() === (data.exists() ? data.val() : 0) + 1 && !root.child('likes').child($wish).child(auth.uid).exists() && newData.parent().parent().child('likes').child($wish).child(auth.uid).exists()) || (newData.val() === (data.exists() ? data.val() : 0) - 1 && root.child('likes').child($wish).child(auth.uid).exists() && !newData.parent().parent().child('likes').child($wish).child(auth.uid).exists()) || root.child('admins').child(auth.uid).val() === true)"
       }
     }
   }
