@@ -80,6 +80,14 @@ button { font: inherit; color: inherit; }
 }
 .has-bg .wish-moon { display: none; }
 
+/* Before we know which paintings exist (art/manifest.json), the drawn placeholders (old prototype art)
+   stay hidden, so a reload never flashes them. Only the night-sky gradient shows for that moment. */
+html:not(.art-known) .wish-moon,
+html:not(.art-known) .wish-ground,
+html:not(.art-known) .wish-sky .art-fallback,
+html:not(.art-known) .wish-tree,
+html:not(.art-known) .wish-globe { visibility: hidden; }
+
 .scene-canvas { position: absolute; inset: 0; pointer-events: none; }
 #wishSnowBack { z-index: 1; }
 .scene-front { z-index: 9; }

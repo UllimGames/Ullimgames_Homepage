@@ -40,7 +40,7 @@ window.UllimThemeCatalog = {
     "label": "크리스마스 (루돌프)", "motion": "fall", "count": 12,
     "pieces": [["snowflake", 55], ["snowdot", 30], ["star", 15]],
     "background": ["wreath", "candycane", "bauble", "star"],
-    "flyer": "rudolph"
+    "flyer": "rudolph.webp"
   },
   "new-year": {
     "label": "새해 (복주머니)", "motion": "fall", "count": 8,

@@ -2094,16 +2094,9 @@ body.is-sidebar-open .play-cta {
     background-position: center 40%, center;
 }
 
+/* Same picture as the Christmas Zone link preview (tools/art/make_share_image.py). */
 .ph-card-media--wish {
-    background-color: #142340;
-    background-image:
-        radial-gradient(circle at 22% 30%, rgba(255, 255, 255, .7) 0 1.5px, transparent 2px),
-        radial-gradient(circle at 70% 18%, rgba(255, 255, 255, .6) 0 1.5px, transparent 2px),
-        radial-gradient(circle at 84% 52%, rgba(255, 255, 255, .5) 0 1.5px, transparent 2px),
-        url("../images/play/wish-tree-card.svg"),
-        linear-gradient(180deg, #142340 0%, #2c4a7c 100%);
-    background-size: 90px 90px, 120px 120px, 70px 70px, auto 88%, cover;
-    background-position: 0 0, 0 0, 0 0, center bottom, center;
+    background: #142340 url("../images/play/christmas-zone-share.jpg") 0% center / cover no-repeat;
 }
 
 .ph-card-media--soon {
@@ -2667,8 +2660,8 @@ body.season-sheet::before {
 .season-flyer {
     position: absolute;
     left: 0;
-    width: 120px;
-    height: 80px;
+    width: 106px;   /* images/seasons/rudolph.webp is 285x240 */
+    height: 90px;
     animation: season-fly 28s linear infinite;
     animation-delay: -4s;
 }

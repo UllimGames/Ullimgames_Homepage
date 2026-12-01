@@ -120,7 +120,7 @@
         if (spec.flyer) {
             var flyer = document.createElement("span");
             flyer.className = "season-flyer";
-            flyer.style.setProperty("--piece", 'url("/images/seasons/' + spec.flyer + '.svg")');
+            flyer.style.setProperty("--piece", 'url("/images/seasons/' + spec.flyer + (/\.\w+$/.test(spec.flyer) ? "" : ".svg") + '")');
             flyer.style.top = rand(10, 24).toFixed(1) + "vh";
             frag.appendChild(flyer);
         }

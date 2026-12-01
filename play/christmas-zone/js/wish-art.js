@@ -53,6 +53,7 @@
     function finish() {
         done = true;
         var root = document.documentElement;
+        root.classList.add("art-known");     // until now the drawn placeholders stay hidden (no flash on reload)
         SCENE.forEach(function (n) { root.classList.toggle("has-" + n, !!loaded[n]); });
         if (loaded["bg-wide"] || loaded["bg-tall"]) {
             root.classList.add("has-bg");
