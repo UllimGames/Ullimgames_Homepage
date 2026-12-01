@@ -241,27 +241,18 @@
     var TOPIC_ICONS = { family: "👨‍👩‍👧", money: "💰", love: "💕", study: "🎓", gift: "🎁", peace: "🕊️", other: "✨" };
     var FLAG_URL = "https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/";
 
+    // Stats board state: which tab, topic order, and the filters of the liked list.
+    var stats = null, statsTab = "countries", topicOrder = "desc", likedRegion = "all", likedTopic = "all";
+
     function bars(list, rows, unit) {
-        list.replaceChildren();
-        if (!rows.length) {
-            var none = document.createElement("li");
-            none.className = "stats-empty";
-            none.textContent = t("statsEmpty");
-            list.append(none);
-            return;
-        }
-        var max = rows[0].n;
+        list.className = "stats-list stats-bars";
+        if (!rows.length) { empty(list, t("statsEmpty")); return; }
+        var max = Math.max.apply(null, rows.map(function (r) { return r.n; })) || 1;
         rows.forEach(function (r) {
             var li = document.createElement("li");
             var name = document.createElement("span");
             name.className = "stats-name";
-            if (r.flag) {
-                var img = document.createElement("img");
-                img.src = FLAG_URL + r.flag.toLowerCase() + ".svg";
-                img.alt = "";
-                img.onerror = function () { img.remove(); };
-                name.append(img);
-            }
+            if (r.flag) name.append(flagImg(r.flag));
             if (r.icon) name.append(r.icon + " ");
             name.append(r.label);
             var track = document.createElement("span");
@@ -278,54 +269,130 @@
         });
     }
 
+    function flagImg(code) {
+        var img = document.createElement("img");
+        img.src = FLAG_URL + code.toLowerCase() + ".svg";
+        img.alt = "";
+        img.onerror = function () { img.remove(); };
+        return img;
+    }
+
+    function empty(list, text) {
+        var none = document.createElement("li");
+        none.className = "stats-empty";
+        none.textContent = text;
+        list.append(none);
+    }
+
+    function regionName(code) {
+        try { return new Intl.DisplayNames([WishI18n.lang], { type: "region" }).of(code); } catch (e) { return code; }
+    }
+
+    // A row of choice chips (sort order or filter); the chosen one is highlighted.
+    function chips(label, options, current, onPick) {
+        var row = document.createElement("div");
+        row.className = "stats-chips";
+        row.setAttribute("role", "group");
+        row.setAttribute("aria-label", label);
+        options.forEach(function (o) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.setAttribute("aria-pressed", o.value === current ? "true" : "false");
+            if (o.flag) b.append(flagImg(o.flag));
+            b.append(o.label);
+            b.addEventListener("click", function () { onPick(o.value); drawStats(); });
+            row.append(b);
+        });
+        return row;
+    }
+
+    function drawStats() {
+        if (!stats) return;
+        var list = $("statsList"), tools = $("statsTools");
+        list.replaceChildren();
+        tools.replaceChildren();
+        document.querySelectorAll("#statsDialog [data-tab]").forEach(function (b) {
+            b.setAttribute("aria-selected", b.getAttribute("data-tab") === statsTab ? "true" : "false");
+        });
+
+        if (statsTab === "countries") {
+            // Every country, most wishes first.
+            bars(list, Object.keys(stats.region).map(function (k) {
+                return { flag: k, label: regionName(k), n: stats.region[k] };
+            }).sort(function (a, b) { return b.n - a.n; }), t("statsUnit"));
+            return;
+        }
+
+        if (statsTab === "topics") {
+            tools.append(chips(t("statsSort"), [
+                { value: "desc", label: t("statsMost") }, { value: "asc", label: t("statsLeast") }
+            ], topicOrder, function (v) { topicOrder = v; }));
+            var sum = Object.keys(stats.topic).reduce(function (a, k) { return a + stats.topic[k]; }, 0) || 1;
+            bars(list, Object.keys(stats.topic).map(function (k) {
+                return { icon: TOPIC_ICONS[k] || "\u2728", label: t("topic_" + k), n: stats.topic[k], text: Math.round(stats.topic[k] / sum * 100) + "%" };
+            }).sort(function (a, b) { return topicOrder === "asc" ? a.n - b.n : b.n - a.n; }), "");
+            return;
+        }
+
+        // Liked wishes, most likes first, filtered by country and by topic.
+        var mine = WishI18n.region ? WishI18n.region() : "";
+        var top = stats.top.filter(allowed);
+        var regions = {};
+        top.forEach(function (w) { if (w.region) regions[w.region] = (regions[w.region] || 0) + 1; });
+        var regionOpts = [{ value: "all", label: t("statsAll") }];
+        if (mine) regionOpts.push({ value: mine, flag: mine, label: t("statsMyCountry") });
+        Object.keys(regions).sort(function (a, b) { return regions[b] - regions[a]; }).forEach(function (r) {
+            if (r !== mine) regionOpts.push({ value: r, flag: r, label: regionName(r) });
+        });
+        var topicOpts = [{ value: "all", label: t("statsAll") }].concat(Object.keys(TOPIC_ICONS).map(function (k) {
+            return { value: k, label: TOPIC_ICONS[k] + " " + t("topic_" + k) };
+        }));
+        tools.append(
+            chips(t("statsByCountry"), regionOpts, likedRegion, function (v) { likedRegion = v; }),
+            chips(t("statsByTopic"), topicOpts, likedTopic, function (v) { likedTopic = v; })
+        );
+        var shown = top.filter(function (w) {
+            if (likedRegion !== "all" && w.region !== likedRegion) return false;
+            if (likedTopic !== "all" && (w.topics || "other").split(",").indexOf(likedTopic) < 0) return false;
+            return true;
+        }).sort(function (a, b) { return (b.likes || 0) - (a.likes || 0); });
+        list.className = "stats-list stats-liked";
+        if (!shown.length) { empty(list, top.length ? t("statsNoMatch") : t("statsNoLikes")); return; }
+        shown.slice(0, 20).forEach(function (w, i) {
+            var li = document.createElement("li");
+            var btn = document.createElement("button");
+            btn.type = "button";
+            var rank = document.createElement("b");
+            rank.textContent = String(i + 1);
+            var text = document.createElement("span");
+            text.className = "stats-wish";
+            if (w.region) text.append(flagImg(w.region));
+            text.append(w.text);
+            var heart = document.createElement("span");
+            heart.className = "stats-heart";
+            heart.textContent = "\u2665 " + (w.likes || 0).toLocaleString(WishI18n.lang);
+            btn.append(rank, text, heart);
+            btn.addEventListener("click", function () { $("statsDialog").close(); openReader(w, "fromTree"); });
+            li.append(btn);
+            list.append(li);
+        });
+    }
+
     function openStats() {
         track("tree_stats");
         var dlg = $("statsDialog");
+        stats = null;
         $("statsTotal").textContent = t("statsLoading");
-        ["statsCountries", "statsTopics", "statsLiked"].forEach(function (id) { $(id).replaceChildren(); });
+        $("statsList").replaceChildren();
+        $("statsTools").replaceChildren();
         if (!dlg.open) dlg.showModal();
         api.stats().then(function (s) {
-            var names = null;
-            try { names = new Intl.DisplayNames([WishI18n.lang], { type: "region" }); } catch (e) {}
-            var regions = Object.keys(s.region).map(function (k) { return { code: k, n: s.region[k] }; })
-                .sort(function (a, b) { return b.n - a.n; });
+            stats = s;
             $("statsTotal").textContent = t("statsTotal", {
                 n: (s.total || 0).toLocaleString(WishI18n.lang),
-                c: regions.length.toLocaleString(WishI18n.lang)
+                c: Object.keys(s.region).length.toLocaleString(WishI18n.lang)
             });
-            bars($("statsCountries"), regions.slice(0, 6).map(function (r) {
-                return { flag: r.code, label: names ? names.of(r.code) : r.code, n: r.n };
-            }), t("statsUnit"));
-            var topicSum = Object.keys(s.topic).reduce(function (a, k) { return a + s.topic[k]; }, 0) || 1;
-            bars($("statsTopics"), Object.keys(s.topic).map(function (k) {
-                return { icon: TOPIC_ICONS[k] || "✨", label: t("topic_" + k), n: s.topic[k], text: Math.round(s.topic[k] / topicSum * 100) + "%" };
-            }).sort(function (a, b) { return b.n - a.n; }), "");
-            var liked = $("statsLiked");
-            liked.replaceChildren();
-            var top = s.top.filter(allowed);
-            if (!top.length) {
-                var none = document.createElement("li");
-                none.className = "stats-empty";
-                none.textContent = t("statsNoLikes");
-                liked.append(none);
-            }
-            top.forEach(function (w, i) {
-                var li = document.createElement("li");
-                var btn = document.createElement("button");
-                btn.type = "button";
-                var rank = document.createElement("b");
-                rank.textContent = String(i + 1);
-                var text = document.createElement("span");
-                text.className = "stats-wish";
-                text.textContent = w.text;
-                var heart = document.createElement("span");
-                heart.className = "stats-heart";
-                heart.textContent = "♥ " + (w.likes || 0).toLocaleString(WishI18n.lang);
-                btn.append(rank, text, heart);
-                btn.addEventListener("click", function () { $("statsDialog").close(); openReader(w, "fromTree"); });
-                li.append(btn);
-                liked.append(li);
-            });
+            drawStats();
         }).catch(function () { $("statsTotal").textContent = t("errNetwork"); });
     }
 
@@ -344,6 +411,123 @@
                 toast(t("emptyTree"));
             }
         }).catch(function () { toast(t("errNetwork")); });
+    }
+
+    // ---------- the card heap: four cards fan out; one may be a gold mystery card (an ad) ----------
+    var SPREAD = { cards: 4, adChance: 0.35 };   // adChance: chance that one of the four is an ad card (never more than one)
+
+    // Half from the newest 60 wishes, half from anywhere in the past (random), no repeats, shuffled.
+    function pickWishes(n) {
+        var seen = {}, got = [];
+        function add(w) { if (w && allowed(w) && !seen[w.id] && got.length < n) { seen[w.id] = true; got.push(w); } }
+        return api.recent(60).catch(function () { return []; }).then(function (list) {
+            list = list.slice();
+            for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = list[i]; list[i] = list[j]; list[j] = x; }
+            list.slice(0, Math.ceil(n / 2)).forEach(add);
+            var tries = 0;
+            function more() {
+                if (got.length >= n || tries >= n * 2) return got;
+                tries++;
+                return api.random().then(function (w) { add(w); return more(); }).catch(function () { return got; });
+            }
+            return Promise.resolve(more()).then(function () {
+                list.forEach(add);                               // fill up from the newest if the past ran dry
+                return got.sort(function () { return Math.random() - 0.5; });
+            });
+        });
+    }
+
+    function openHeap() {
+        track("heap_spread");
+        var heap = $("wishHeap"), hr = heap ? heap.getBoundingClientRect() : null;
+        var from = hr ? { x: hr.left + hr.width / 2, y: hr.top + hr.height * 0.4 } : { x: innerWidth / 2, y: innerHeight };
+        var adsReady = window.UllimAds ? UllimAds.load() : Promise.resolve([]);
+        Promise.all([pickWishes(SPREAD.cards), adsReady]).then(function (r) {
+            var wishes = r[0], ads = r[1];
+            var items = wishes.map(function (w) { return { wish: w }; });
+            if (ads.length && Math.random() < SPREAD.adChance) {
+                var at = Math.floor(Math.random() * Math.min(SPREAD.cards, items.length + 1));
+                if (items.length >= SPREAD.cards) items[at] = { ad: true };
+                else items.splice(at, 0, { ad: true });
+            }
+            if (!items.length) { toast(t("emptyTree")); return; }
+            showSpread(items, from);
+        });
+    }
+
+    function showSpread(items, from) {
+        var box = document.createElement("div");
+        box.className = "hspread";
+        box.setAttribute("role", "dialog");
+        box.setAttribute("aria-modal", "true");
+        box.setAttribute("aria-label", t("spreadTitle"));
+        var title = document.createElement("p");
+        title.className = "hspread-title";
+        title.textContent = t("spreadTitle");
+        var grid = document.createElement("div");
+        grid.className = "hspread-grid";
+        var bar = document.createElement("div");
+        bar.className = "hspread-actions";
+        var again = document.createElement("button");
+        again.type = "button";
+        again.className = "wbtn";
+        again.textContent = t("spreadAgain");
+        var close = document.createElement("button");
+        close.type = "button";
+        close.className = "wbtn is-primary";
+        close.textContent = t("close");
+        bar.append(again, close);
+        box.append(title, grid, bar);
+        document.body.append(box);
+
+        items.forEach(function (it, i) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "hspread-card" + (it.ad ? " is-ad" : "");
+            if (it.ad) {
+                b.setAttribute("aria-label", t("adCardAria"));
+                b.innerHTML = '<span class="wad-face"><span class="wad-star" aria-hidden="true">\u2726</span><span class="wad-title"></span><span class="wad-hint"></span></span>';
+                b.querySelector(".wad-title").textContent = t("adCardTitle");
+                b.querySelector(".wad-hint").textContent = t("adCardHint");
+                track("adcard_shown");
+            } else {
+                b.setAttribute("aria-label", t("wishAria", { text: it.wish.text.slice(0, 60) }));
+                b.append(WishCard.build(it.wish, "tag"));
+            }
+            b.style.setProperty("--i", String(i));
+            b.style.setProperty("--rot", ((Math.random() - 0.5) * 8).toFixed(1) + "deg");
+            grid.append(b);
+            b.addEventListener("click", function () {
+                var r = b.getBoundingClientRect();
+                var at = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+                shut();
+                if (it.ad) {
+                    UllimAds.load().then(function (ads) { if (ads.length) revealAd(UllimAds.pick(ads, lastAd), at, "heap_spread"); });
+                } else {
+                    openReader(it.wish, "fromHeap");
+                }
+            });
+        });
+
+        // Fly out of the heap: each card starts at the heap and lands in its slot.
+        Array.prototype.forEach.call(grid.children, function (c) {
+            var r = c.getBoundingClientRect();
+            c.style.setProperty("--fx", (from.x - (r.left + r.width / 2)).toFixed(0) + "px");
+            c.style.setProperty("--fy", (from.y - (r.top + r.height / 2)).toFixed(0) + "px");
+        });
+        requestAnimationFrame(function () { box.classList.add("is-on"); });
+
+        function shut() {
+            box.classList.remove("is-on");
+            document.removeEventListener("keydown", onKey);
+            setTimeout(function () { box.remove(); }, 300);
+        }
+        function onKey(e) { if (e.key === "Escape") shut(); }
+        close.addEventListener("click", shut);
+        again.addEventListener("click", function () { shut(); setTimeout(openHeap, 250); });
+        box.addEventListener("click", function (e) { if (e.target === box || e.target === grid) shut(); });
+        document.addEventListener("keydown", onKey);
+        setTimeout(function () { var first = grid.querySelector("button"); if (first) first.focus({ preventScroll: true }); }, 400);
     }
 
     function sendReport(event) {
@@ -376,7 +560,7 @@
     }
 
     // Card reveal: the card flies out of the gift spinning, then turns to its face (the ad).
-    function revealAd(ad, from) {
+    function revealAd(ad, from, slot) {
         lastAd = ad.id;
         var box = document.createElement("div");
         box.className = "greveal";
@@ -394,7 +578,7 @@
         back.innerHTML = '<span class="greveal-star">✦</span>';
         var front = document.createElement("div");
         front.className = "greveal-front";
-        front.append(UllimAds.card(ad, { lang: WishI18n.lang, placement: "santa_gift", track: true }));
+        front.append(UllimAds.card(ad, { lang: WishI18n.lang, placement: slot || "santa_gift", track: true }));
         cardEl.append(back, front);
         stage.append(cardEl);
         var close = document.createElement("button");
@@ -490,6 +674,9 @@
         $("readClose").addEventListener("click", function () { reader.close(); });
         $("likeBtn").addEventListener("click", toggleLike);
         $("statsClose").addEventListener("click", function () { $("statsDialog").close(); });
+        document.querySelectorAll("#statsDialog [data-tab]").forEach(function (b) {
+            b.addEventListener("click", function () { statsTab = b.getAttribute("data-tab"); drawStats(); });
+        });
         $("reportOpen").addEventListener("click", function () {
             $("readView").hidden = true;
             $("reportView").hidden = false;
@@ -537,7 +724,11 @@
         WishScene.init({
             onOpenWish: function (wish) { openReader(wish, "fromSky"); },
             onTree: openStats,
-            onRandom: openRandom,
+            onRandom: openHeap,
+            onAdCard: function (from) {
+                if (!window.UllimAds) return;
+                UllimAds.load().then(function (ads) { if (ads.length) revealAd(UllimAds.pick(ads, lastAd), from, "falling_card"); });
+            },
             onGift: openGift
         });
 

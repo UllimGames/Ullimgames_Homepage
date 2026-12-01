@@ -23,11 +23,11 @@
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=clear1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@700&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
     <link rel="stylesheet" href="/ads/ad-card.css?v=1">
-    <link rel="stylesheet" href="/play/christmas-zone/wish.css?v=24">
-    <script src="/js/analytics.js?v=3"></script>
+    <link rel="stylesheet" href="/play/christmas-zone/wish.css?v=27">
+    <script src="/js/analytics.js?v=4"></script>
 </head>
 <body class="wish-page">
 
@@ -290,18 +290,13 @@
 <dialog class="wdialog wdialog--stats" id="statsDialog" aria-labelledby="statsTitle">
     <h2 class="wdialog-title" id="statsTitle" data-i18n="statsTitle">모두의 소원 통계</h2>
     <p class="stats-total" id="statsTotal"></p>
-    <section class="stats-block">
-        <h3 data-i18n="statsCountries">나라별 소원</h3>
-        <ol class="stats-bars" id="statsCountries"></ol>
-    </section>
-    <section class="stats-block">
-        <h3 data-i18n="statsTopics">무엇을 빌었을까요</h3>
-        <ol class="stats-bars" id="statsTopics"></ol>
-    </section>
-    <section class="stats-block">
-        <h3 data-i18n="statsLiked">좋아요를 많이 받은 소원</h3>
-        <ol class="stats-liked" id="statsLiked"></ol>
-    </section>
+    <div class="stats-tabs" role="tablist">
+        <button type="button" role="tab" data-tab="countries" aria-selected="true" data-i18n="statsCountries">나라별</button>
+        <button type="button" role="tab" data-tab="topics" aria-selected="false" data-i18n="statsTopics">무엇을 빌었을까요</button>
+        <button type="button" role="tab" data-tab="liked" aria-selected="false" data-i18n="statsLiked">좋아요 많은 소원</button>
+    </div>
+    <div class="stats-tools" id="statsTools"></div>
+    <ol class="stats-list" id="statsList" role="tabpanel"></ol>
     <div class="wdialog-actions">
         <button class="wbtn is-primary" type="button" id="statsClose" data-i18n="close">닫기</button>
     </div>
@@ -320,23 +315,23 @@
 <p class="wish-toast" id="wishToast" role="status" aria-live="polite"></p>
 <p class="wish-version" id="wishVersion"></p>
 
-<script src="/play/christmas-zone/js/wish-version.js?v=24"></script>
-<script src="/play/christmas-zone/js/wish-i18n.js?v=24"></script>
-<script src="/play/christmas-zone/js/wish-art.js?v=24"></script>
-<script src="/play/christmas-zone/js/wish-translate.js?v=24"></script>
-<script src="/play/christmas-zone/js/wish-card.js?v=24"></script>
+<script src="/play/christmas-zone/js/wish-version.js?v=27"></script>
+<script src="/play/christmas-zone/js/wish-i18n.js?v=27"></script>
+<script src="/play/christmas-zone/js/wish-art.js?v=27"></script>
+<script src="/play/christmas-zone/js/wish-translate.js?v=27"></script>
+<script src="/play/christmas-zone/js/wish-card.js?v=27"></script>
 <!-- Firebase (live wishes): app + anonymous sign-in + Realtime Database -->
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js"></script>
 <script src="/js/firebase-config.js?v=1"></script>
 <script src="/ads/ad-card.js?v=1"></script>
-<script src="/play/christmas-zone/js/wish-backend.js?v=24"></script>
-<script src="/play/christmas-zone/js/wish-depth.js?v=24"></script>
-<script src="/play/christmas-zone/js/wish-street.js?v=24"></script>
-<script src="/play/christmas-zone/js/wish-globe.js?v=24"></script>
-<script src="/play/christmas-zone/js/wish-scene.js?v=24"></script>
-<script src="/play/christmas-zone/js/wish-app.js?v=24"></script>
-<script src="/play/christmas-zone/js/wish-music.js?v=24"></script>
+<script src="/play/christmas-zone/js/wish-backend.js?v=27"></script>
+<script src="/play/christmas-zone/js/wish-depth.js?v=27"></script>
+<script src="/play/christmas-zone/js/wish-street.js?v=27"></script>
+<script src="/play/christmas-zone/js/wish-globe.js?v=27"></script>
+<script src="/play/christmas-zone/js/wish-scene.js?v=27"></script>
+<script src="/play/christmas-zone/js/wish-app.js?v=27"></script>
+<script src="/play/christmas-zone/js/wish-music.js?v=27"></script>
 </body>
 </html>

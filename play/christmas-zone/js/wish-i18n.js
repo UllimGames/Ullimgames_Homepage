@@ -41,9 +41,17 @@
             like: "좋아요",
             statsTitle: "모두의 소원 통계",
             statsTotal: "지금까지 {c}개 나라에서 {n}개의 소원이 모였어요",
-            statsCountries: "나라별 소원",
+            statsCountries: "나라별",
             statsTopics: "무엇을 빌었을까요",
-            statsLiked: "좋아요를 많이 받은 소원",
+            statsLiked: "좋아요 많은 소원",
+            statsSort: "정렬",
+            statsMost: "많은 순",
+            statsLeast: "적은 순",
+            statsAll: "전체",
+            statsMyCountry: "우리나라",
+            statsByCountry: "나라로 거르기",
+            statsByTopic: "주제로 거르기",
+            statsNoMatch: "이 조건에 맞는 소원이 아직 없어요.",
             statsUnit: "개",
             statsLoading: "소원을 세는 중…",
             statsEmpty: "아직 소원이 없어요. 첫 소원을 걸어 보세요!",
@@ -55,6 +63,20 @@
             topic_gift: "갖고 싶은 것",
             topic_peace: "평화·세상",
             topic_other: "기타",
+            adCardTitle: "산타의 비밀 카드",
+            adCardHint: "눌러서 열어 보세요",
+            adCardAria: "산타의 비밀 카드. 누르면 열려요",
+            santaGreeting: "메리 크리스마스!",
+            santaLines: [
+                "올해도 정말 수고 많았어요.",
+                "당신의 소원이 꼭 이루어지길!",
+                "따뜻한 겨울 보내세요.",
+                "오늘 밤, 좋은 꿈 꾸세요.",
+                "당신은 생각보다 훨씬 소중한 사람이에요."
+            ],
+            spreadTitle: "카드 더미에서 뽑은 소원",
+            spreadAgain: "다른 카드 뽑기",
+            fromHeap: "카드 더미에서 뽑은 소원",
             fromTree: "트리에 걸린 소원",
             emptyTree: "아직 걸린 소원이 없어요. 첫 소원을 빌어 주세요.",
             report: "신고",
@@ -125,9 +147,17 @@
             like: "Like",
             statsTitle: "Everyone's wishes",
             statsTotal: "{n} wishes from {c} countries so far",
-            statsCountries: "Wishes by country",
+            statsCountries: "Countries",
             statsTopics: "What people wished for",
-            statsLiked: "Most liked wishes",
+            statsLiked: "Most liked",
+            statsSort: "Sort",
+            statsMost: "Most",
+            statsLeast: "Fewest",
+            statsAll: "All",
+            statsMyCountry: "My country",
+            statsByCountry: "Filter by country",
+            statsByTopic: "Filter by topic",
+            statsNoMatch: "No wishes match yet.",
             statsUnit: "",
             statsLoading: "Counting wishes…",
             statsEmpty: "No wishes yet. Hang the first one!",
@@ -139,6 +169,20 @@
             topic_gift: "Things to get",
             topic_peace: "Peace & the world",
             topic_other: "Other",
+            adCardTitle: "Santa's secret card",
+            adCardHint: "Tap to open",
+            adCardAria: "Santa's secret card. Tap to open",
+            santaGreeting: "Merry Christmas!",
+            santaLines: [
+                "You did so well this year.",
+                "May your wish come true!",
+                "Stay warm this winter.",
+                "Sweet dreams tonight.",
+                "You matter more than you know."
+            ],
+            spreadTitle: "Wishes from the pile",
+            spreadAgain: "Draw again",
+            fromHeap: "A wish from the pile",
             fromTree: "A wish from the tree",
             emptyTree: "No wishes on the tree yet. Make the first one.",
             report: "Report",
@@ -179,6 +223,17 @@
             ]
         },
         ja: {
+            santaGreeting: "メリークリスマス!",
+            adCardTitle: "サンタのひみつカード",
+            adCardHint: "タップして開けてね",
+            adCardAria: "サンタのひみつカード",
+            santaLines: [
+                "今年も本当によく頑張りましたね。",
+                "あなたの願いが叶いますように!",
+                "あたたかい冬を過ごしてね。",
+                "今夜はいい夢を。",
+                "あなたは思っているよりずっと大切な人です。"
+            ],
             pageTitle: "クリスマス願いごとツリー | Ullim Games",
             back: "プレイゾーン",
             langLabel: "言語",
@@ -246,6 +301,17 @@
             ]
         },
         zh: {
+            santaGreeting: "圣诞快乐!",
+            adCardTitle: "圣诞老人的秘密卡片",
+            adCardHint: "点一下打开",
+            adCardAria: "圣诞老人的秘密卡片",
+            santaLines: [
+                "这一年你辛苦了。",
+                "愿你的心愿成真!",
+                "祝你度过一个温暖的冬天。",
+                "今晚做个好梦。",
+                "你比你想象的更重要。"
+            ],
             pageTitle: "圣诞许愿树 | Ullim Games",
             back: "游戏空间",
             langLabel: "语言",
@@ -313,6 +379,17 @@
             ]
         },
         es: {
+            santaGreeting: "¡Feliz Navidad!",
+            adCardTitle: "La carta secreta de Papá Noel",
+            adCardHint: "Toca para abrir",
+            adCardAria: "La carta secreta de Papá Noel",
+            santaLines: [
+                "Lo hiciste muy bien este año.",
+                "¡Que tu deseo se haga realidad!",
+                "Que tengas un invierno cálido.",
+                "Dulces sueños esta noche.",
+                "Importas más de lo que crees."
+            ],
             pageTitle: "Árbol de deseos de Navidad | Ullim Games",
             back: "Zona de juegos",
             langLabel: "Idioma",
@@ -380,6 +457,17 @@
             ]
         },
         fr: {
+            santaGreeting: "Joyeux Noël !",
+            adCardTitle: "La carte secrète du Père Noël",
+            adCardHint: "Touchez pour ouvrir",
+            adCardAria: "La carte secrète du Père Noël",
+            santaLines: [
+                "Tu as fait de ton mieux cette année.",
+                "Que ton vœu se réalise !",
+                "Passe un hiver bien au chaud.",
+                "Fais de beaux rêves ce soir.",
+                "Tu comptes plus que tu ne le crois."
+            ],
             pageTitle: "Sapin des vœux de Noël | Ullim Games",
             back: "Espace jeux",
             langLabel: "Langue",
@@ -447,6 +535,17 @@
             ]
         },
         de: {
+            santaGreeting: "Frohe Weihnachten!",
+            adCardTitle: "Die geheime Karte vom Weihnachtsmann",
+            adCardHint: "Zum Öffnen tippen",
+            adCardAria: "Die geheime Karte vom Weihnachtsmann",
+            santaLines: [
+                "Du hast dieses Jahr so viel geschafft.",
+                "Möge dein Wunsch in Erfüllung gehen!",
+                "Hab einen warmen Winter.",
+                "Träum heute Nacht was Schönes.",
+                "Du bist wichtiger, als du denkst."
+            ],
             pageTitle: "Weihnachtlicher Wunschbaum | Ullim Games",
             back: "Spielbereich",
             langLabel: "Sprache",
@@ -514,6 +613,17 @@
             ]
         },
         pt: {
+            santaGreeting: "Feliz Natal!",
+            adCardTitle: "O cartão secreto do Papai Noel",
+            adCardHint: "Toque para abrir",
+            adCardAria: "O cartão secreto do Papai Noel",
+            santaLines: [
+                "Você se saiu muito bem este ano.",
+                "Que o seu desejo se realize!",
+                "Tenha um inverno quentinho.",
+                "Bons sonhos esta noite.",
+                "Você importa mais do que imagina."
+            ],
             pageTitle: "Árvore dos desejos de Natal | Ullim Games",
             back: "Área de jogos",
             langLabel: "Idioma",
@@ -651,8 +761,23 @@
         return text;
     }
 
+    // Japanese / Chinese faces (handwriting + serif), fetched only when that language is shown.
+    var CJK_FONTS = {
+        ja: "https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Noto+Serif+JP:wght@700&display=swap",
+        zh: "https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@700&display=swap"
+    };
+    function loadFonts(lang) {
+        if (!CJK_FONTS[lang] || document.getElementById("cjk-font-" + lang)) return;
+        var link = document.createElement("link");
+        link.id = "cjk-font-" + lang;
+        link.rel = "stylesheet";
+        link.href = CJK_FONTS[lang];
+        document.head.append(link);
+    }
+
     function apply(root) {
         root = root || document;
+        loadFonts(current);
         document.documentElement.lang = current === "zh" ? "zh-Hans" : current;
         document.title = t("pageTitle");
         root.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });

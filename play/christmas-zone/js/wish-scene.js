@@ -3,7 +3,7 @@
  * Santa's sleigh, gifts, tree and snow globe. Rules and server calls live in wish-app.js.
  * Numbers worth tuning are in TUNING.
  *
- * WishScene.init({ onOpenWish(wish), onTree(), onRandom(), onGift() })   onTree: stats board, onRandom: the card heap
+ * WishScene.init({ onOpenWish(wish), onTree(), onRandom(), onGift(from), onAdCard(from) })   onTree: stats board, onRandom: the card heap
  * WishScene.setPool(wishes) / addWish(wish) / removeWish(id)
  * WishScene.blizzard(ms)            heavy snow for a while
  * WishScene.starPoint()             {x, y} of the tree star on screen
@@ -19,7 +19,9 @@
         tagEvery: 2300,                 // ms between new cards
         tagSpeed: [18, 30],             // px per second at normal depth
         depth: [0.72, 1.08],            // far cards are smaller, softer and slower
-        snowFar: 140, snowNear: 26, blizzard: 520,
+        snowFar: 140, snowNear: 26, blizzard: 950, blizzardNear: 140,
+        adCardEvery: 8,                 // one gold mystery card (an ad inside) per this many falling wish cards
+        santaSayAt: 0.22, santaSayMs: 5200,   // Santa's greeting: when in the flight (0..1) and for how long
         bokeh: 16,                      // soft warm light circles floating in front
         strands: [                      // string lights across the top: y at both ends and sag, as share of height
             { y0: 0.05, y1: 0.12, sag: 0.08, bulbs: 22 },
@@ -55,7 +57,14 @@
     var FLAKE = sprite(32, [[0, "rgba(255,255,255,1)"], [0.4, "rgba(255,255,255,.7)"], [1, "rgba(255,255,255,0)"]]);
 
     // ---------- snow ----------
-    var far = [], near = [], blizzardUntil = 0;
+    var far = [], near = [], blizzardUntil = 0, stormDir = 1, stormSeed = 0;
+
+    // Wind in px/s: calm = a light breeze; storm = gusts from a random side that swing back and forth.
+    function windAt(t) {
+        if (t >= blizzardUntil) return 10;
+        var s = (t - stormSeed) / 1000;
+        return stormDir * (45 + 35 * Math.sin(s * 0.9)) + Math.sin(s * 2.3) * 40;
+    }
 
     function flake(layer, top) {
         var nearLayer = layer === "near";
@@ -73,15 +82,24 @@
     function stepSnow(list, want, layer, ctx, dt, t) {
         while (list.length < want) list.push(flake(layer, list.length > 0));
         var storm = t < blizzardUntil;
-        var wind = storm ? 60 : 10;
+        var wind = windAt(t);
         for (var i = list.length - 1; i >= 0; i--) {
             var f = list[i];
             f.sway += f.swaySpeed * dt;
             f.y += f.vy * dt * (storm ? 1.8 : 1);
-            f.x += (Math.sin(f.sway) * 14 + wind) * dt;
-            if (f.y > H + 20 || f.x > W + 30) {
+            f.x += (Math.sin(f.sway) * (storm ? 26 : 14) + wind * (0.7 + f.r * 0.08)) * dt;
+            if (f.y > H + 20 || f.x > W + 40 || f.x < -40) {
                 if (list.length > want) { list.splice(i, 1); continue; }
-                f.y = -20; f.x = Math.random() * (W + 60) - 60;
+                // Come back in from upwind: along the windward edge, or from the top shifted against the wind,
+                // so every corner of the screen gets snow.
+                if (storm && Math.random() < 0.45) {
+                    f.x = wind > 0 ? -30 : W + 30;
+                    f.y = Math.random() * H;
+                } else {
+                    var drift = wind * (H / Math.max(20, f.vy * (storm ? 1.8 : 1)));
+                    f.y = -20;
+                    f.x = Math.random() * (W + Math.abs(drift)) - (drift > 0 ? drift : 0);
+                }
             }
             var s = f.r * 2.4;
             ctx.globalAlpha = f.alpha;
@@ -154,7 +172,41 @@
     }
 
     // ---------- falling wish cards ----------
-    var pool = [], poolIndex = 0, urgent = [], falling = [], lastSpawn = 0;
+    var pool = [], poolIndex = 0, urgent = [], falling = [], lastSpawn = 0, spawnCount = 0;
+
+    // A gold-trimmed card whose front is hidden; opening it shows an ad (wish-app.js revealAd).
+    function spawnAdTag() {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "wtag wtag--ad";
+        btn.setAttribute("aria-label", WishI18n.t("adCardAria"));
+        btn.innerHTML = '<span class="wad-face"><span class="wad-star" aria-hidden="true">✦</span>' +
+            '<span class="wad-title"></span><span class="wad-hint"></span></span>';
+        btn.querySelector(".wad-title").textContent = WishI18n.t("adCardTitle");
+        btn.querySelector(".wad-hint").textContent = WishI18n.t("adCardHint");
+        el.tags.append(btn);
+        var z = 0.95 + Math.random() * 0.12, width = btn.offsetWidth || 130;
+        var item = {
+            wish: { id: "ad-" + Date.now() }, el: btn, z: z, ad: true,
+            x: 10 + Math.random() * Math.max(10, W - width * z - 20),
+            y: -btn.offsetHeight - 30, h: (btn.offsetHeight || 170) * z,
+            speed: TUNING.tagSpeed[0] * z, phase: Math.random() * 6.28, sway: 10 + Math.random() * 12,
+            tilt: reduce ? 0 : 4, spin: Math.random() * 6.28, paused: false, gone: false,
+            land: null                       // never lies down: it falls off the bottom if nobody opens it
+        };
+        btn.style.zIndex = "200";
+        btn.addEventListener("pointerenter", function () { item.paused = true; });
+        btn.addEventListener("pointerleave", function () { item.paused = false; });
+        btn.addEventListener("click", function () {
+            var r = btn.getBoundingClientRect();
+            burst(r.left + r.width / 2, r.top + r.height / 2, 0.8);
+            falling.splice(falling.indexOf(item), 1);
+            btn.remove();
+            cb.onAdCard && cb.onAdCard({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+        });
+        falling.push(item);
+        if (window.ullimTrack) ullimTrack("adcard_shown");
+    }
 
     function maxTags() { return W < 700 ? TUNING.tagsNarrow : TUNING.tagsWide; }
 
@@ -212,7 +264,11 @@
             lastSpawn = t;
         } else if (t - lastSpawn > TUNING.tagEvery && falling.length < maxTags()) {
             var w = nextFromPool();
-            if (w) spawnTag(w, false);
+            if (w) {
+                spawnCount++;
+                if (cb.onAdCard && spawnCount % TUNING.adCardEvery === 0 && !falling.some(function (f) { return f.ad; })) spawnAdTag();
+                else spawnTag(w, false);
+            }
             lastSpawn = t;
         }
         for (var i = falling.length - 1; i >= 0; i--) {
@@ -247,7 +303,7 @@
     function startFlight() {
         if (document.hidden) { scheduleSanta(4000); return; }
         var leftToRight = Math.random() > 0.35;
-        flight = { start: performance.now(), dir: leftToRight ? 1 : -1, baseY: Math.max(120, H * (0.2 + Math.random() * 0.12)), drops: 0, clicks: 0 };
+        flight = { start: performance.now(), dir: leftToRight ? 1 : -1, baseY: Math.max(120, H * (0.2 + Math.random() * 0.12)), drops: 0, clicks: 0, said: false };
         el.santa.hidden = false;
         el.santa.classList.toggle("is-flipped", !leftToRight);
     }
@@ -271,13 +327,91 @@
         var s = santaPos(t);
         el.santa.style.transform = "translate3d(" + s.x.toFixed(1) + "px," + s.y.toFixed(1) + "px,0)";
         if (!reduce && Math.random() < 0.75) trail(s);
+        maskGlobe(s);
+        sayStep(s, t);
         if (s.p >= 1) {
             flight = null;
+            maskGlobe(null);
+            sayHide();
             if (window.WishDepth) WishDepth.santa(null);
             el.santa.hidden = true;
             scheduleSanta(TUNING.santaEvery[0] + Math.random() * (TUNING.santaEvery[1] - TUNING.santaEvery[0]));
         }
     }
+
+    // The light globe hangs nearer to the street than Santa flies, so Santa passes IN FRONT of it:
+    // the globe gets a mask shaped like the sleigh picture (mirrored when he flies left).
+    var globeEl = null, sleighMask = { right: "", left: "" };
+    function prepareSleighMask() {
+        if (!WishArt.has("sleigh")) return;
+        var img = new Image();
+        img.onload = function () {
+            sleighMask.right = 'url("' + img.src + '")';
+            try {
+                var c = document.createElement("canvas");
+                c.width = img.naturalWidth; c.height = img.naturalHeight;
+                var ctx = c.getContext("2d");
+                ctx.translate(c.width, 0); ctx.scale(-1, 1); ctx.drawImage(img, 0, 0);
+                sleighMask.left = 'url("' + c.toDataURL("image/png") + '")';
+            } catch (e) { sleighMask.left = sleighMask.right; }
+        };
+        img.src = WishArt.url("sleigh");
+    }
+    function maskGlobe(s) {
+        globeEl = globeEl || document.getElementById("wishOrb");
+        if (!globeEl) return;
+        if (!s || !sleighMask.right) { globeEl.classList.remove("is-behind"); return; }
+        var g = globeEl.getBoundingClientRect(), sky = el.sky.getBoundingClientRect();
+        var w = el.santa.offsetWidth, h = el.santa.offsetHeight;
+        var x = s.x + sky.left - g.left, y = s.y + sky.top - g.top;
+        if (x > g.width || y > g.height || x + w < 0 || y + h < 0) { globeEl.classList.remove("is-behind"); return; }
+        globeEl.style.setProperty("--sleigh", flight.dir > 0 ? sleighMask.right : sleighMask.left);
+        globeEl.style.setProperty("--sx", x.toFixed(1) + "px");
+        globeEl.style.setProperty("--sy", y.toFixed(1) + "px");
+        globeEl.style.setProperty("--sw", w.toFixed(1) + "px");
+        globeEl.style.setProperty("--sh", h.toFixed(1) + "px");
+        globeEl.classList.add("is-behind");
+    }
+
+    // Santa's greeting: "Merry Christmas" in the visitor's country's language + a warm line, in script lettering.
+    var GREETINGS = {
+        KR: "메리 크리스마스!", JP: "メリークリスマス!", CN: "圣诞快乐!", TW: "聖誕快樂!", HK: "聖誕快樂!",
+        US: "Merry Christmas!", GB: "Merry Christmas!", CA: "Merry Christmas!", AU: "Merry Christmas!", NZ: "Merry Christmas!", IE: "Merry Christmas!",
+        DE: "Frohe Weihnachten!", AT: "Frohe Weihnachten!", CH: "Frohe Weihnachten!", FR: "Joyeux Noël !", BE: "Joyeux Noël !",
+        ES: "¡Feliz Navidad!", MX: "¡Feliz Navidad!", AR: "¡Feliz Navidad!", CL: "¡Feliz Navidad!", CO: "¡Feliz Navidad!", PE: "¡Feliz Navidad!",
+        BR: "Feliz Natal!", PT: "Feliz Natal!", IT: "Buon Natale!", NL: "Vrolijk kerstfeest!", PL: "Wesołych Świąt!",
+        SE: "God jul!", NO: "God jul!", DK: "Glædelig jul!", FI: "Hyvää joulua!", RU: "С Рождеством!", UA: "З Різдвом!",
+        PH: "Maligayang Pasko!", VN: "Giáng sinh vui vẻ!", TH: "สุขสันต์วันคริสต์มาส!", ID: "Selamat Natal!", IN: "Merry Christmas!",
+        TR: "Mutlu Noeller!", GR: "Καλά Χριστούγεννα!", CZ: "Veselé Vánoce!", HU: "Boldog karácsonyt!", RO: "Crăciun fericit!"
+    };
+    var sayEl = null;
+    function sayStep(s, t) {
+        if (!flight.said && s.p >= TUNING.santaSayAt) {
+            flight.said = true;
+            flight.sayUntil = t + TUNING.santaSayMs;
+            sayShow();
+        }
+        if (!sayEl || !sayEl.classList.contains("is-on")) return;
+        if (t > flight.sayUntil) { sayHide(); return; }
+        var w = el.santa.offsetWidth;
+        var x = Math.max(110, Math.min(W - 110, s.x + w / 2)), y = Math.max(70, s.y - 8);
+        sayEl.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) translate(-50%,-100%)";
+    }
+    function sayShow() {
+        if (!sayEl) {
+            sayEl = document.createElement("div");
+            sayEl.className = "santa-say";
+            sayEl.setAttribute("aria-live", "polite");
+            sayEl.innerHTML = '<b></b><span></span>';
+            el.sky.append(sayEl);
+        }
+        var region = WishI18n.region ? WishI18n.region() : "";
+        var lines = WishI18n.t("santaLines");
+        sayEl.querySelector("b").textContent = GREETINGS[region] || WishI18n.t("santaGreeting");
+        sayEl.querySelector("span").textContent = Array.isArray(lines) ? lines[Math.floor(Math.random() * lines.length)] : "";
+        sayEl.classList.add("is-on");
+    }
+    function sayHide() { if (sayEl) sayEl.classList.remove("is-on"); }
 
     // Golden sparkle dust behind the sleigh.
     function trail(s) {
@@ -452,7 +586,7 @@
         drawBokeh(frontCtx, dt, t);
         // The painted background already has its own bulb garlands; draw ours only without it.
         if (!WishArt.has("bg-wide")) drawLights(frontCtx, t);
-        stepSnow(near, reduce ? 0 : (storm ? 80 : TUNING.snowNear), "near", frontCtx, dt, t);
+        stepSnow(near, reduce ? 0 : (storm ? TUNING.blizzardNear : TUNING.snowNear), "near", frontCtx, dt, t);
 
         placeTree();
         stepTags(dt, t);
@@ -526,7 +660,7 @@
             el.globeImg.src = WishArt.url("globe");
             el.globeImg.parentElement.style.setProperty("--art", "url('" + WishArt.url("globe") + "')");
         }
-        if (WishArt.has("sleigh")) el.santaImg.src = WishArt.url("sleigh");
+        if (WishArt.has("sleigh")) { el.santaImg.src = WishArt.url("sleigh"); prepareSleighMask(); }
         if (window.WishDepth) {
             WishDepth.init();
             // Tree, its glow and the globe slide exactly with the painted ground they stand on.
@@ -588,7 +722,12 @@
             if (flight.clicks % TUNING.santaClicksPerGift === 0) dropGift();
         });
         el.tree.addEventListener("click", function () { shake(el.tree, "is-shiver"); cb.onTree && cb.onTree(); });
-        el.globe.addEventListener("click", function () { shake(el.globe, "is-shake"); blizzard(6000); });
+        el.globe.addEventListener("click", function () {
+            shake(el.globe, "is-shake");
+            blizzard(8000);
+            listenShake();
+        });
+        listenShake();
 
         WishArt.ready(useArt);
         scheduleSanta(TUNING.santaFirst);
@@ -617,7 +756,38 @@
         if (window.WishStreet) WishStreet.remove(id);
     }
 
-    function blizzard(ms) { blizzardUntil = performance.now() + ms; }
+    // Shaking the phone shakes the snow globe too.
+    var shakeOn = false, lastShake = 0;
+    function listenShake() {
+        if (shakeOn || !window.DeviceMotionEvent) return;
+        function start() {
+            shakeOn = true;
+            window.addEventListener("devicemotion", function (e) {
+                var a = e.accelerationIncludingGravity || e.acceleration;
+                if (!a) return;
+                var force = Math.abs(a.x || 0) + Math.abs(a.y || 0) + Math.abs(a.z || 0);
+                var now = performance.now();
+                if (force > 38 && now - lastShake > 2500) {
+                    lastShake = now;
+                    shake(el.globe, "is-shake");
+                    blizzard(8000);
+                }
+            });
+        }
+        if (typeof DeviceMotionEvent.requestPermission === "function") {
+            // iPhone: only allowed from a tap; the snow globe tap calls this again.
+            DeviceMotionEvent.requestPermission().then(function (p) { if (p === "granted") start(); }).catch(function () {});
+        } else start();
+    }
+
+    function blizzard(ms) {
+        var now = performance.now();
+        if (now >= blizzardUntil) { stormDir = Math.random() < 0.5 ? -1 : 1; stormSeed = now; }
+        blizzardUntil = now + ms;
+        // Throw a burst of snow in at once (from all over the screen), so it starts as a real flurry.
+        for (var i = 0; i < 260 && !reduce; i++) { var f = flake("far", false); f.x = Math.random() * W; f.y = Math.random() * H; far.push(f); }
+        if (window.ullimTrack) ullimTrack("snowglobe_shake");
+    }
 
     window.WishScene = {
         init: init, setPool: setPool, addWish: addWish, removeWish: removeWish,

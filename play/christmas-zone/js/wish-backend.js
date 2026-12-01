@@ -134,7 +134,7 @@
         function toWish(id, v) {
             if (!v || typeof v.text !== "string") return null;
             return { id: id, text: v.text, name: v.name || "", art: v.art || 0, paper: v.paper || 0, seal: v.seal || 0,
-                region: v.region || "", lang: v.lang || "", created: v.created || 0 };
+                region: v.region || "", lang: v.lang || "", created: v.created || 0, topics: v.topics || "" };
         }
 
         function hidden(id) {
@@ -206,13 +206,18 @@
 
             random: function () {
                 return loadModeration().then(function () {
-                    return getJSON("wishes", 'orderBy="$key"&limitToFirst=1');
-                }).then(function (first) {
-                    var keys = Object.keys(first || {});
+                    return Promise.all([
+                        getJSON("wishes", 'orderBy="$key"&limitToFirst=1'),
+                        getJSON("wishes", 'orderBy="$key"&limitToLast=1')
+                    ]);
+                }).then(function (ends) {
+                    var first = ends[0], last = ends[1];
+                    var keys = Object.keys(first || {}), lastKeys = Object.keys(last || {});
                     if (!keys.length) return null;
-                    var from = first[keys[0]].created || 0, span = Date.now() - from;
-                    // Pick a random moment between the first wish and now; take the first wish after it.
-                    var at = Math.floor(from + Math.random() * span);
+                    var from = first[keys[0]].created || 0;
+                    var to = lastKeys.length ? (last[lastKeys[0]].created || from) : from;
+                    // Pick a random moment between the first and the newest wish; take the first wish after it.
+                    var at = Math.floor(from + Math.random() * Math.max(0, to - from));
                     return getJSON("wishes", 'orderBy="created"&startAt=' + at + "&limitToFirst=5").then(function (d) {
                         var list = listFrom(d);
                         if (list.length) return list[list.length - 1];
@@ -288,7 +293,7 @@
                 return Promise.all([getJSON("stats"), getJSON("likeCount"), loadModeration()]).then(function (r) {
                     var st = r[0] || {}, likes = r[1] || {};
                     var ids = Object.keys(likes).filter(function (id) { return likes[id] > 0 && !hidden(id); })
-                        .sort(function (a, b) { return likes[b] - likes[a]; }).slice(0, 5);
+                        .sort(function (a, b) { return likes[b] - likes[a]; }).slice(0, 40);
                     return Promise.all(ids.map(function (id) {
                         return getJSON("wishes/" + id).then(function (v) {
                             var w = toWish(id, v);

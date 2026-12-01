@@ -42,9 +42,17 @@
 
     // ---------- our own counters (Firebase Realtime Database, plain HTTPS) ----------
     var DB = "https://ullimgames-ee784-default-rtdb.asia-southeast1.firebasedatabase.app";
-    var COUNT = !LOCAL || /[?&]count=1\b/.test(location.search);
+    // The owner's own devices: open any page once with ?me=1 and this browser is never counted
+    // (no Firebase counters, no Google Analytics). ?me=0 undoes it.
+    var ME = false;
+    try {
+        if (/[?&]me=1\b/.test(location.search)) localStorage.setItem("ullim-me", "1");
+        if (/[?&]me=0\b/.test(location.search)) localStorage.removeItem("ullim-me");
+        ME = localStorage.getItem("ullim-me") === "1";
+    } catch (e) {}
+    var COUNT = !ME && (!LOCAL || /[?&]count=1\b/.test(location.search));
     var COUNTED = ["wish_sent", "wish_open_random", "wish_report", "gift_open", "santa_click", "gift_drop",
-        "broom_sweep", "globe_click", "music_play", "snowglobe_shake", "tree_stats", "wish_like"];
+        "broom_sweep", "globe_click", "music_play", "snowglobe_shake", "tree_stats", "wish_like", "adcard_shown", "heap_spread"];
 
     function day() {
         try { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date()); }
@@ -80,11 +88,11 @@
         var adId = /^[a-z0-9-]{1,40}$/i.test(params.promotion_id || "") ? params.promotion_id : "";
         if (adId && name === "view_promotion") bump("ads/" + adId + "/" + day() + "/views");
         if (adId && name === "select_promotion") bump("ads/" + adId + "/" + day() + "/clicks");
-        if (LOCAL) { if (window.console) console.debug("[analytics]", name, params); return; }
+        if (LOCAL || ME) { if (window.console) console.debug("[analytics]", name, params); return; }
         gtag("event", name, params);
     };
 
-    if (LOCAL) return;
+    if (LOCAL || ME) return;
 
     var s = document.createElement("script");
     s.async = true;

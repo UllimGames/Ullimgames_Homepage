@@ -20,6 +20,17 @@
     --ground-h: 26vh;
 }
 
+/* Japanese and Chinese have their own handwriting / serif faces: the Korean ones have no kana or hanzi,
+   so the browser used to mix in a plain system font. Loaded only for these languages (wish-i18n.js). */
+html:lang(ja) {
+    --hand: "Klee One", "Yomogi", "Hiragino Maru Gothic ProN", "Nanum Pen Script", cursive;
+    --serif: "Noto Serif JP", "Yu Mincho", serif;
+}
+html:lang(zh-Hans) {
+    --hand: "Ma Shan Zheng", "KaiTi", "STKaiti", "Nanum Pen Script", cursive;
+    --serif: "Noto Serif SC", "SimSun", serif;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 html, body { height: 100%; }
 
@@ -472,6 +483,90 @@ html:not(.art-known) .wish-globe { visibility: hidden; }
 .wish-santa.is-flipped.is-ho svg, .wish-santa.is-flipped.is-ho img { animation-name: hop-flip; }
 @keyframes hop { 50% { transform: translateY(-8px); } }
 @keyframes hop-flip { 0%, 100% { transform: scaleX(-1); } 50% { transform: scaleX(-1) translateY(-8px); } }
+
+/* Santa passes in front of the light globe: the globe is masked by the sleigh's shape. */
+.wish-orb.is-behind {
+    -webkit-mask: var(--sleigh) var(--sx) var(--sy) / var(--sw) var(--sh) no-repeat, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: var(--sleigh) var(--sx) var(--sy) / var(--sw) var(--sh) no-repeat exclude, linear-gradient(#000 0 0);
+}
+
+/* Santa's greeting, in script lettering, floating above the sleigh. */
+.santa-say {
+    position: absolute; left: 0; top: 0; z-index: 9;
+    display: grid; justify-items: center; gap: 2px;
+    pointer-events: none; text-align: center; white-space: nowrap;
+    opacity: 0; transition: opacity .7s ease;
+}
+.santa-say.is-on { opacity: 1; }
+.santa-say b {
+    font-family: "Great Vibes", var(--hand);
+    font-weight: 400; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.05;
+    color: #fff3cf;
+    text-shadow: 0 0 10px rgba(255, 210, 120, .85), 0 0 26px rgba(255, 170, 70, .5), 0 2px 6px rgba(0, 0, 0, .55);
+}
+.santa-say span {
+    font-family: var(--hand);
+    font-size: clamp(19px, 1.9vw, 26px); color: #ffe6b0;
+    text-shadow: 0 0 8px rgba(255, 200, 110, .6), 0 2px 5px rgba(0, 0, 0, .6);
+}
+
+/* Card heap spread: four cards fly out of the heap (a row on wide screens, 2 x 2 on phones). */
+.hspread {
+    position: fixed; inset: 0; z-index: 55;
+    display: grid; place-content: center; justify-items: center; gap: 20px;
+    padding: 20px;
+    background: radial-gradient(circle at 50% 55%, rgba(40, 28, 10, .5), rgba(5, 8, 18, .84));
+    opacity: 0; transition: opacity .25s;
+}
+.hspread.is-on { opacity: 1; }
+.hspread-title { margin: 0; font-family: var(--serif); font-size: 20px; color: #fff3d6; text-shadow: 0 2px 8px rgba(0, 0, 0, .6); }
+.hspread-grid { display: grid; grid-template-columns: repeat(4, auto); gap: 22px; align-items: center; }
+.hspread-card {
+    padding: 0; border: 0; background: none; cursor: pointer;
+    transform: translate(var(--fx), var(--fy)) scale(.3) rotate(0deg);
+    opacity: 0;
+    transition: transform .6s cubic-bezier(.2, .9, .3, 1.15), opacity .3s, filter .2s;
+    transition-delay: calc(var(--i) * 90ms);
+}
+.hspread.is-on .hspread-card { transform: translate(0, 0) scale(1) rotate(var(--rot)); opacity: 1; }
+.hspread.is-on .hspread-card:hover, .hspread.is-on .hspread-card:focus-visible {
+    transform: translate(0, -8px) scale(1.05) rotate(0deg); transition-delay: 0s;
+    filter: drop-shadow(0 0 14px rgba(255, 210, 130, .65));
+}
+.hspread-card:focus-visible { outline: none; }
+.hspread-card .wcard { box-shadow: 0 10px 24px rgba(0, 0, 0, .45); }
+.hspread-card .wcard--tag { width: 172px; font-size: 15px; }
+.hspread-card .wcard--tag .wcard-text { font-size: 21px; }
+.hspread-card .wcard--tag .wcard-from { font-size: 12px; }
+.hspread-card.is-ad .wad-face { width: 172px; }
+.hspread-card.is-ad .wad-title { font-size: 17px; }
+.hspread-card.is-ad .wad-hint { font-size: 13px; }
+.hspread-actions { display: flex; gap: 10px; margin-top: 18px; }
+@media (max-width: 640px) {
+    .hspread-grid { grid-template-columns: repeat(2, auto); gap: 30px 26px; }
+    .hspread-card .wcard--tag, .hspread-card.is-ad .wad-face { width: min(40vw, 150px); }
+    .hspread-card .wcard--tag .wcard-text { font-size: 18px; }
+    .hspread-actions { margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .hspread-card { transition: opacity .2s; transform: none; } }
+
+/* Gold mystery card among the falling wishes (an ad inside). */
+.wtag--ad { width: 132px; }
+.wad-face {
+    display: grid; justify-items: center; align-content: center; gap: 6px;
+    width: 132px; aspect-ratio: 5 / 7; padding: 12px 10px; box-sizing: border-box;
+    border-radius: 12px; text-align: center;
+    background:
+        repeating-linear-gradient(45deg, rgba(255, 236, 170, .16) 0 5px, transparent 5px 12px),
+        linear-gradient(160deg, #8e1d2b, #5a0f1a);
+    box-shadow: 0 0 0 2px #e9c46a, 0 0 0 5px rgba(255, 244, 214, .85), 0 0 0 6.5px #c9983c, 0 0 26px rgba(255, 200, 110, .7), 0 12px 24px rgba(0, 0, 0, .4);
+    animation: ad-glow 1.8s ease-in-out infinite;
+}
+.wad-star { font-size: 34px; color: #fff0c4; text-shadow: 0 0 12px rgba(255, 220, 140, .95); }
+.wad-title { font-family: var(--serif); font-size: 14px; font-weight: 700; color: #fff3d6; line-height: 1.25; }
+.wad-hint { font-size: 11.5px; color: #ffd98a; }
+@keyframes ad-glow { 50% { box-shadow: 0 0 0 2px #f3d27a, 0 0 0 5px rgba(255, 244, 214, .95), 0 0 0 6.5px #e0b04f, 0 0 40px rgba(255, 210, 120, .95), 0 12px 24px rgba(0, 0, 0, .4); } }
 
 .wtrail {
     position: absolute;
@@ -1141,9 +1236,23 @@ html:not(.art-known) .wish-globe { visibility: hidden; }
 /* tree stats board */
 .wdialog--stats { width: min(94vw, 560px); }
 .stats-total { margin: -8px 0 16px; font-size: 15px; font-weight: 700; color: #6b4d1d; }
-.stats-block { margin-top: 16px; }
-.stats-block h3 { margin: 0 0 8px; font-size: 14px; color: #5d554b; }
-.stats-bars, .stats-liked { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.stats-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #efe5d3; }
+.stats-tabs button {
+    flex: 1; min-height: 38px; padding: 0 10px; border: 0; border-radius: 999px;
+    background: none; font: 700 13.5px var(--ui); color: #6b5d4b; cursor: pointer; white-space: nowrap;
+}
+.stats-tabs button[aria-selected="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(60, 40, 10, .18); }
+.stats-tools { display: grid; gap: 8px; margin: 12px 0 4px; }
+.stats-tools:empty { display: none; }
+.stats-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.stats-chips button {
+    flex: none; display: inline-flex; align-items: center; gap: 5px;
+    min-height: 32px; padding: 0 12px; border: 1px solid #ddd2bf; border-radius: 999px;
+    background: #fff; font: 600 13px var(--ui); color: #5d554b; cursor: pointer; white-space: nowrap;
+}
+.stats-chips button[aria-pressed="true"] { background: #3a2a22; border-color: #3a2a22; color: #fff3d6; }
+.stats-chips img { width: 18px; height: 13.5px; border-radius: 2px; }
+.stats-list { list-style: none; margin: 12px 0 0; padding: 0 2px 0 0; display: grid; gap: 7px; max-height: min(46vh, 380px); overflow-y: auto; }
 .stats-bars li { display: grid; grid-template-columns: minmax(110px, 38%) 1fr auto; gap: 10px; align-items: center; font-size: 14px; }
 .stats-name { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .stats-name img { width: 20px; height: 15px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12); flex: none; }
@@ -1159,6 +1268,7 @@ html:not(.art-known) .wish-globe { visibility: hidden; }
 .stats-liked button:hover { border-color: #e9c46a; background: #fffaf0; }
 .stats-liked b { font-family: var(--serif); color: #b0802a; text-align: center; }
 .stats-wish { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; }
+.stats-wish img { width: 18px; height: 13.5px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
 .stats-heart { font-size: 13px; font-weight: 700; color: #c7333e; font-variant-numeric: tabular-nums; }
 
 .report-list { display: grid; gap: 8px; }
