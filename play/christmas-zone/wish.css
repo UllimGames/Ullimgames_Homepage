@@ -904,26 +904,26 @@ button { font: inherit; color: inherit; }
 .wish-music[hidden] { display: none; }
 .wish-music button { border: 0; background: none; color: inherit; padding: 0; cursor: pointer; }
 .wish-music-play { position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; }
-.wish-music-disc {   /* a golden record: gold grooves, a bright gold label, the spindle hole; it turns only while playing */
-    position: absolute; inset: 0;
-    border-radius: 50%;
-    background:
-        radial-gradient(circle, #2a1c08 0 6%, #fff0bf 6.5% 9%, #f2cf74 9.5% 22%, #c9952f 27%, #8a5d16 30%, transparent 30.5%),
-        repeating-radial-gradient(circle, #a8781f 0 1.2px, #d9ab4c 1.2px 2.4px),
-        #b98a2c;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, .55), 0 0 12px rgba(240, 190, 90, .35), inset 0 0 0 1px rgba(255, 240, 190, .35);
+.wish-music-disc {   /* a gold line-icon record (same style as the speaker icon); it turns only while playing */
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 1px 4px rgba(5, 10, 24, .9)) drop-shadow(0 0 6px rgba(240, 190, 90, .3));
     animation: spin 3.2s linear infinite;
     animation-play-state: paused;
 }
-.wish-music-disc::after {
-    content: ""; position: absolute; inset: 0; border-radius: 50%;
-    background: conic-gradient(from 30deg, transparent 0 20%, rgba(255, 250, 225, .45) 25%, transparent 32% 70%, rgba(255, 250, 225, .3) 75%, transparent 82%);
-}
+.wish-music-disc .rec-body { fill: rgba(24, 16, 4, .55); stroke: currentColor; stroke-width: 1.7; }
+.wish-music-disc .rec-groove { fill: none; stroke: currentColor; stroke-width: .8; opacity: .35; }
+.wish-music-disc .rec-shine { fill: none; stroke: #fff3cf; stroke-width: 1.4; stroke-linecap: round; opacity: .55; }
+.wish-music-disc .rec-shine--soft { opacity: .25; }
+.wish-music-disc .rec-label { fill: currentColor; }
+.wish-music-disc .rec-hole { fill: #2a1c08; transition: opacity .2s; }
+.wish-music:not(.is-playing) .wish-music-disc .rec-hole { opacity: 0; }   /* the play triangle sits there instead */
+.wish-music-play:hover .wish-music-disc { filter: drop-shadow(0 1px 4px rgba(5, 10, 24, .9)) drop-shadow(0 0 9px rgba(255, 210, 120, .6)); }
 .wish-music.is-playing .wish-music-disc { animation-play-state: running; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .wish-music-state {   /* play triangle while stopped; hidden while it plays */
-    position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; transform: translate(-40%, -50%);
-    background: #3a2508; clip-path: polygon(0 0, 100% 50%, 0 100%); opacity: .85;
+    position: absolute; left: 50%; top: 50%; width: 7px; height: 8px; transform: translate(-38%, -50%);
+    background: #2a1c08; clip-path: polygon(0 0, 100% 50%, 0 100%); opacity: .9;
     transition: opacity .2s;
 }
 .wish-music.is-playing .wish-music-state { opacity: 0; }

@@ -20,3 +20,8 @@ play/christmas-zone/art/raw/
 
 # Original AI pictures, kept as a backup (not published)
 _art-originals/
+
+# Firebase CLI logs and cache
+firebase-debug.log
+database-debug.log
+.firebase/

@@ -18,124 +18,163 @@
         .wa-flag { color: #c7333e; font-weight: 700; }
         .wa-filter { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
         .wa-filter button[aria-pressed="true"] { background: #2a2622; color: #fff; }
+        .wa-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+        .wa-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 16px 0 4px; }
+        .wa-stat { padding: 12px 14px; border-radius: 12px; background: #faf6ef; border: 1px solid #ece3d5; }
+        .wa-stat b { display: block; font-size: 26px; line-height: 1.2; color: #2a2622; }
+        .wa-stat span { font-size: 12.5px; color: #7a6f62; }
+        .wa-regions { margin: 8px 0 0; font-size: 13.5px; color: #4a4239; line-height: 1.7; }
+        .wa-uid { font-family: ui-monospace, Consolas, monospace; background: #f4efe6; padding: 2px 6px; border-radius: 6px; user-select: all; }
     </style>
 </head>
 <body>
 <main class="admin-main">
     <section id="gate" class="admin-card">
         <h1>소원 관리</h1>
-        <p id="gateCopy" class="admin-note">관리 비밀번호를 입력하세요.</p>
-        <form id="gateForm">
-            <label class="admin-label" for="adminPass">비밀번호</label>
-            <input id="adminPass" class="admin-input" type="password" autocomplete="current-password" required>
-            <button class="admin-button" type="submit">들어가기</button>
-        </form>
+        <p id="gateCopy" class="admin-note">관리자 구글 계정으로 로그인하세요.</p>
+        <button id="loginBtn" class="admin-button" type="button">Google로 로그인</button>
         <p><a href="/admin/">관리 첫 화면</a></p>
     </section>
 
     <section id="panel" class="admin-card" hidden>
         <h1>크리스마스 소원 관리</h1>
-        <p class="admin-note">신고 3건이 쌓이면 소원은 자동으로 숨겨집니다. 여기서 직접 숨기거나 다시 보이게 할 수 있습니다. 바뀐 내용은 접속 중인 모든 화면에 바로 반영됩니다.</p>
+        <div class="wa-stats">
+            <div class="wa-stat"><b id="statTotal">-</b><span>전체 소원</span></div>
+            <div class="wa-stat"><b id="statToday">-</b><span>오늘 들어온 소원</span></div>
+            <div class="wa-stat"><b id="statOnline">-</b><span>지금 접속 중</span></div>
+            <div class="wa-stat"><b id="statFlagged">-</b><span>신고된 소원</span></div>
+        </div>
+        <p id="statRegions" class="wa-regions"></p>
+        <p class="admin-note">신고 3건이 쌓이면 소원은 자동으로 숨겨집니다. 숨기기·보이기는 접속 중인 모든 화면에 바로 반영되고, 삭제는 되돌릴 수 없습니다.</p>
         <div class="wa-filter" role="group" aria-label="보기">
             <button class="admin-button admin-button--quiet" type="button" data-filter="flagged" aria-pressed="true">신고된 소원</button>
             <button class="admin-button admin-button--quiet" type="button" data-filter="hidden" aria-pressed="false">숨긴 소원</button>
-            <button class="admin-button admin-button--quiet" type="button" data-filter="all" aria-pressed="false">전체</button>
+            <button class="admin-button admin-button--quiet" type="button" data-filter="all" aria-pressed="false">최근 전체</button>
             <button class="admin-button admin-button--quiet" type="button" id="reload">새로고침</button>
+            <button class="admin-button admin-button--quiet" type="button" id="logoutBtn">로그아웃</button>
         </div>
         <p id="status" class="admin-note" role="status"></p>
         <ul id="list" class="wa-list"></ul>
-        <p><a href="/play/christmas-zone/">소원 트리 열기</a> · <a href="/admin/">관리 첫 화면</a></p>
+        <p><a href="/play/christmas-zone/">크리스마스 존 열기</a> · <a href="/admin/">관리 첫 화면</a></p>
     </section>
 </main>
 
-<script src="/js/admin-lock.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js"></script>
+<script src="/js/firebase-config.js?v=1"></script>
 <script>
+/* Wish admin: sign in with the admin Google account (listed under /admins in the database).
+   Everything is enforced by database.rules.json; this page only shows what the rules allow. */
 (function () {
     "use strict";
 
-    var KEY = "ullim-admin-wish-key";
+    var LIMIT = 500;            // newest wishes loaded
+    var HIDE_AT = 3;
     var REASONS = { offensive: "욕설·혐오", personal: "개인정보", spam: "광고·도배", other: "기타" };
     var filter = "flagged";
-    var wishes = [];
+    var wishes = [], moderation = {}, counts = {}, reports = {};
     var $ = function (id) { return document.getElementById(id); };
 
-    function hashText(text) {
-        return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function (buf) {
-            return Array.from(new Uint8Array(buf)).map(function (n) { return n.toString(16).padStart(2, "0"); }).join("");
-        });
-    }
+    firebase.initializeApp(window.ULLIM_FIREBASE);
+    var auth = firebase.auth(), db = firebase.database();
 
-    function call(path, body) {
-        return fetch(path, {
-            method: body ? "POST" : "GET",
-            headers: { "Content-Type": "application/json", "X-Admin-Key": sessionStorage.getItem(KEY) || "" },
-            body: body ? JSON.stringify(body) : undefined,
-            cache: "no-store"
-        }).then(function (r) {
-            if (!r.ok) throw new Error(r.status);
-            return r.json();
-        });
+    function hiddenOf(id) {
+        if (moderation[id] === "hide") return true;
+        if (moderation[id] === "show") return false;
+        return (counts[id] || 0) >= HIDE_AT;
     }
 
     function render() {
         var list = $("list");
         list.replaceChildren();
         var shown = wishes.filter(function (w) {
-            if (filter === "flagged") return w.reports > 0;
-            if (filter === "hidden") return w.hidden;
+            if (filter === "flagged") return (counts[w.id] || 0) > 0;
+            if (filter === "hidden") return hiddenOf(w.id);
             return true;
         });
-        $("status").textContent = "전체 " + wishes.length + "개 중 " + shown.length + "개 표시";
+        $("status").textContent = "최근 " + wishes.length + "개 중 " + shown.length + "개 표시";
         shown.forEach(function (w) {
+            var hid = hiddenOf(w.id), n = counts[w.id] || 0;
             var li = document.createElement("li");
-            li.className = "wa-item" + (w.hidden ? " is-hidden" : "") + (w.reports ? " is-flagged" : "");
+            li.className = "wa-item" + (hid ? " is-hidden" : "") + (n ? " is-flagged" : "");
             var body = document.createElement("div");
             var text = document.createElement("p");
             text.className = "wa-text";
             text.textContent = w.text;
             var meta = document.createElement("p");
             meta.className = "wa-meta";
-            meta.textContent = (w.name || "익명") + " / " + (w.region || "-") + " / " + new Date(w.created).toLocaleString("ko-KR") + (w.hidden ? " / 숨김" : "");
-            if (w.reports) {
+            meta.textContent = (w.name || "익명") + " / " + (w.region || "-") + " / " + new Date(w.created).toLocaleString("ko-KR") + (hid ? " / 숨김" : "");
+            if (n) {
+                var why = Object.keys(reports[w.id] || {}).map(function (k) { return REASONS[reports[w.id][k]] || reports[w.id][k]; });
                 var flag = document.createElement("span");
                 flag.className = "wa-flag";
-                flag.textContent = "  신고 " + w.reports + "건 (" + w.reasons.map(function (r) { return REASONS[r] || r; }).join(", ") + ")";
+                flag.textContent = "  신고 " + n + "건 (" + Array.from(new Set(why)).join(", ") + ")";
                 meta.append(flag);
             }
             body.append(text, meta);
-            var btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "admin-button" + (w.hidden ? "" : " admin-button--quiet");
-            btn.textContent = w.hidden ? "다시 보이기" : "숨기기";
-            btn.addEventListener("click", function () {
-                btn.disabled = true;
-                call("/api/wish/admin/set", { id: w.id, hidden: !w.hidden }).then(load).catch(fail);
+
+            var actions = document.createElement("div");
+            actions.className = "wa-actions";
+            var toggle = document.createElement("button");
+            toggle.type = "button";
+            toggle.className = "admin-button" + (hid ? "" : " admin-button--quiet");
+            toggle.textContent = hid ? "다시 보이기" : "숨기기";
+            toggle.addEventListener("click", function () {
+                toggle.disabled = true;
+                db.ref("moderation/" + w.id).set(hid ? "show" : "hide").then(load).catch(fail);
             });
-            li.append(body, btn);
+            var del = document.createElement("button");
+            del.type = "button";
+            del.className = "admin-button admin-button--quiet";
+            del.textContent = "삭제";
+            del.addEventListener("click", function () {
+                if (!confirm("이 소원을 완전히 지울까요? 되돌릴 수 없습니다.\n\n" + w.text)) return;
+                var changes = {};
+                changes["wishes/" + w.id] = null;
+                changes["reports/" + w.id] = null;
+                changes["reportCount/" + w.id] = null;
+                changes["moderation/" + w.id] = null;
+                db.ref().update(changes).then(load).catch(fail);
+            });
+            actions.append(toggle, del);
+            li.append(body, actions);
             list.append(li);
         });
     }
 
     function fail(err) {
-        if (String(err.message) === "403") {
-            sessionStorage.removeItem(KEY);
-            location.reload();
-            return;
-        }
-        $("status").textContent = "불러오지 못했습니다. 이 페이지는 이 컴퓨터에서 'python tools/dev_server.py'로 연 서버에서만 동작합니다.";
+        $("status").textContent = "불러오지 못했습니다: " + (err && err.message ? err.message : err);
     }
 
     function load() {
-        return call("/api/wish/admin/list").then(function (d) {
-            wishes = d.wishes || [];
+        $("status").textContent = "불러오는 중…";
+        return Promise.all([
+            db.ref("wishes").orderByKey().limitToLast(LIMIT).once("value"),
+            db.ref("moderation").once("value"),
+            db.ref("reportCount").once("value"),
+            db.ref("reports").once("value"),
+            db.ref("stats").once("value"),
+            db.ref("presence").once("value")
+        ]).then(function (r) {
+            var all = r[0].val() || {};
+            wishes = Object.keys(all).map(function (k) { return Object.assign({ id: k }, all[k]); })
+                .sort(function (a, b) { return b.created - a.created; });
+            moderation = r[1].val() || {};
+            counts = r[2].val() || {};
+            reports = r[3].val() || {};
+            var stats = r[4].val() || {};
+            var midnight = new Date(); midnight.setHours(0, 0, 0, 0);
+            $("statTotal").textContent = (stats.total || 0).toLocaleString("ko-KR");
+            $("statToday").textContent = wishes.filter(function (w) { return w.created >= midnight.getTime(); }).length.toLocaleString("ko-KR");
+            $("statOnline").textContent = r[5].numChildren().toLocaleString("ko-KR");
+            $("statFlagged").textContent = Object.keys(counts).length.toLocaleString("ko-KR");
+            var regions = Object.entries(stats.region || {}).sort(function (a, b) { return b[1] - a[1]; });
+            $("statRegions").textContent = regions.length
+                ? "나라별: " + regions.map(function (e) { return e[0] + " " + e[1]; }).join(" · ")
+                : "나라별: 아직 없음";
             render();
         }).catch(fail);
-    }
-
-    function open() {
-        $("gate").hidden = true;
-        $("panel").hidden = false;
-        load();
     }
 
     document.querySelectorAll("[data-filter]").forEach(function (b) {
@@ -146,23 +185,34 @@
         });
     });
     $("reload").addEventListener("click", load);
+    $("loginBtn").addEventListener("click", function () {
+        auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function (e) {
+            $("gateCopy").textContent = "로그인하지 못했습니다: " + e.message;
+        });
+    });
+    $("logoutBtn").addEventListener("click", function () { auth.signOut(); });
 
-    if (!window.UllimAdminLock) {
-        $("gateCopy").textContent = "비밀번호가 아직 설정되지 않았습니다.";
-        $("gateForm").hidden = true;
-    } else if (sessionStorage.getItem(KEY) === window.UllimAdminLock) {
-        open();
-    }
-
-    $("gateForm").addEventListener("submit", function (e) {
-        e.preventDefault();
-        hashText($("adminPass").value).then(function (hash) {
-            if (hash !== window.UllimAdminLock) {
-                $("gateCopy").textContent = "비밀번호가 다릅니다.";
-                return;
+    auth.onAuthStateChanged(function (user) {
+        if (!user || user.isAnonymous) {
+            $("gate").hidden = false;
+            $("panel").hidden = true;
+            return;
+        }
+        db.ref("admins/" + user.uid).once("value").then(function (s) {
+            if (s.val() === true) {
+                $("gate").hidden = true;
+                $("panel").hidden = false;
+                load();
+            } else {
+                $("gateCopy").innerHTML = "";
+                $("gateCopy").append("이 계정(" + user.email + ")은 아직 관리자로 등록되지 않았습니다. 아래 사용자 ID를 Claude에게 알려 주세요: ");
+                var code = document.createElement("span");
+                code.className = "wa-uid";
+                code.textContent = user.uid;
+                $("gateCopy").append(code);
             }
-            sessionStorage.setItem(KEY, hash);
-            open();
+        }).catch(function (e) {
+            $("gateCopy").textContent = "확인하지 못했습니다: " + e.message + " (UID: " + user.uid + ")";
         });
     });
 })();

@@ -1,0 +1,88 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "wishes": {
+      ".read": true,
+      ".indexOn": ["created"],
+      "$id": {
+        ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('uid').val() === auth.uid && newData.parent().parent().child('rate').child(auth.uid).val() === now) || root.child('admins').child(auth.uid).val() === true)",
+        ".validate": "newData.hasChildren(['text', 'art', 'paper', 'seal', 'created', 'uid'])",
+        "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 140 && !newData.val().matches(/(https?:\\/\\/|www\\.|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\\.[A-Za-z])/)" },
+        "name": { ".validate": "newData.isString() && newData.val().length <= 16" },
+        "art": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7" },
+        "paper": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5" },
+        "seal": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5" },
+        "region": { ".validate": "newData.isString() && newData.val().matches(/^([A-Z][A-Z])?$/)" },
+        "lang": { ".validate": "newData.isString() && newData.val().matches(/^([a-z][a-z])?$/)" },
+        "created": { ".validate": "newData.val() === now || root.child('admins').child(auth.uid).val() === true" },
+        "uid": { ".validate": "newData.isString()" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "rate": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && newData.exists()",
+        ".validate": "newData.val() === now && (!data.exists() || now - data.val() >= 10000)"
+      }
+    },
+
+    "stats": {
+      ".read": true,
+      "total": {
+        ".write": "auth != null && (newData.exists() || root.child('admins').child(auth.uid).val() === true)",
+        ".validate": "newData.isNumber() && ((newData.val() === (data.exists() ? data.val() : 0) + 1 && newData.parent().parent().child('rate').child(auth.uid).val() === now) || root.child('admins').child(auth.uid).val() === true)"
+      },
+      "region": {
+        "$region": {
+          ".write": "auth != null && (newData.exists() || root.child('admins').child(auth.uid).val() === true)",
+          ".validate": "$region.matches(/^[A-Z][A-Z]$/) && newData.isNumber() && ((newData.val() === (data.exists() ? data.val() : 0) + 1 && newData.parent().parent().parent().child('rate').child(auth.uid).val() === now) || root.child('admins').child(auth.uid).val() === true)"
+        }
+      }
+    },
+
+    "reports": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$wish": {
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('wishes').child($wish).exists()",
+          ".validate": "newData.isString() && newData.val().matches(/^(offensive|personal|spam|other)$/)"
+        }
+      }
+    },
+
+    "reportCount": {
+      ".read": true,
+      "$wish": {
+        ".write": "auth != null && (newData.exists() || root.child('admins').child(auth.uid).val() === true)",
+        ".validate": "newData.isNumber() && ((newData.val() === (data.exists() ? data.val() : 0) + 1 && !root.child('reports').child($wish).child(auth.uid).exists() && newData.parent().parent().child('reports').child($wish).child(auth.uid).exists()) || root.child('admins').child(auth.uid).val() === true)"
+      }
+    },
+
+    "moderation": {
+      ".read": true,
+      "$wish": {
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        ".validate": "newData.val() === 'hide' || newData.val() === 'show'"
+      }
+    },
+
+    "presence": {
+      ".read": true,
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.val() === true"
+      }
+    },
+
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    }
+  }
+}
