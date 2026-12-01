@@ -10,3 +10,13 @@ _portfolio-reference/*
 
 # Raw game photos (source only; picked images live in images/games/)
 portfolio-game-photos/
+
+# Local wish tree data (dev server)
+tools/.wish-data/
+__pycache__/
+
+# Original Gemini pictures (processed copies live in play/christmas-zone/art/)
+play/christmas-zone/art/raw/
+
+# Original AI pictures, kept as a backup (not published)
+_art-originals/

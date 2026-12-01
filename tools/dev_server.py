@@ -1,7 +1,10 @@
-"""Local static server. Saves the theme schedule from the admin page."""
+"""Local static server. Saves the theme schedule from the admin page and runs the wish tree API."""
 import json
+from urllib.parse import parse_qs, urlsplit
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+import wish_api
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEDULE = ROOT / "js" / "theme-schedule.js"
@@ -27,8 +30,19 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
+    def do_GET(self):
+        url = urlsplit(self.path)
+        if wish_api.handles(url.path):
+            wish_api.handle_get(self, url.path, parse_qs(url.query))
+            return
+        super().do_GET()
+
     def do_POST(self):
-        if self.path.split("?", 1)[0] != "/api/theme-schedule":
+        path = self.path.split("?", 1)[0]
+        if wish_api.handles(path):
+            wish_api.handle_post(self, path)
+            return
+        if path != "/api/theme-schedule":
             self.send_error(404)
             return
         length = int(self.headers.get("Content-Length", "0"))
@@ -60,6 +74,9 @@ if __name__ == "__main__":
     import os
 
     os.chdir(ROOT)
+    # The page loads ~40 files at once; the default queue (5) makes Windows refuse some of them.
+    ThreadingHTTPServer.request_queue_size = 128
+    ThreadingHTTPServer.daemon_threads = True
     server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     print("http://127.0.0.1:%s/" % PORT)
     server.serve_forever()

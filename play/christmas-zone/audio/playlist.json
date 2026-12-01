@@ -1,0 +1,9 @@
+{
+ "_how": "Put the mp3 files in this folder and list them here. Missing files are skipped. Only recordings you may play on a website (public domain, royalty-free, or made by you). 'credit' is shown on hover.",
+ "tracks": [
+  { "file": "The_Gilded_Market_Square.mp3", "title": "The Gilded Market Square", "artist": "Ullim Games", "credit": "Original music by Ullim Games (made with Gemini)" },
+  { "file": "Candlelight_and_Snowfall.mp3", "title": "Candlelight and Snowfall", "artist": "Ullim Games", "credit": "Original music by Ullim Games (made with Gemini)" },
+  { "file": "Snowfall_on_Cobblestone.mp3", "title": "Snowfall on Cobblestone", "artist": "Ullim Games", "credit": "Original music by Ullim Games (made with Gemini)" },
+  { "file": "the_mountain-christmas-song-640693.mp3", "title": "Christmas Song", "artist": "The Mountain", "credit": "Music by The Mountain from Pixabay (Pixabay Content License)" }
+ ]
+}

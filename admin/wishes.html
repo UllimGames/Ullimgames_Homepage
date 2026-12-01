@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>소원 관리 | 울림게임즈</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="/favicon.ico?v=clear1" sizes="48x48">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+    <link rel="stylesheet" href="/css/style.css?v=18">
+    <style>
+        .wa-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+        .wa-item { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 14px 16px; border: 1px solid #ddd3c4; border-radius: 12px; background: #fff; }
+        .wa-item.is-hidden { background: #f4efe6; opacity: .75; }
+        .wa-item.is-flagged { border-color: #c7333e; }
+        .wa-text { margin: 0 0 6px; font-size: 16px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+        .wa-meta { margin: 0; font-size: 12.5px; color: #7a6f62; }
+        .wa-flag { color: #c7333e; font-weight: 700; }
+        .wa-filter { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+        .wa-filter button[aria-pressed="true"] { background: #2a2622; color: #fff; }
+    </style>
+</head>
+<body>
+<main class="admin-main">
+    <section id="gate" class="admin-card">
+        <h1>소원 관리</h1>
+        <p id="gateCopy" class="admin-note">관리 비밀번호를 입력하세요.</p>
+        <form id="gateForm">
+            <label class="admin-label" for="adminPass">비밀번호</label>
+            <input id="adminPass" class="admin-input" type="password" autocomplete="current-password" required>
+            <button class="admin-button" type="submit">들어가기</button>
+        </form>
+        <p><a href="/admin/">관리 첫 화면</a></p>
+    </section>
+
+    <section id="panel" class="admin-card" hidden>
+        <h1>크리스마스 소원 관리</h1>
+        <p class="admin-note">신고 3건이 쌓이면 소원은 자동으로 숨겨집니다. 여기서 직접 숨기거나 다시 보이게 할 수 있습니다. 바뀐 내용은 접속 중인 모든 화면에 바로 반영됩니다.</p>
+        <div class="wa-filter" role="group" aria-label="보기">
+            <button class="admin-button admin-button--quiet" type="button" data-filter="flagged" aria-pressed="true">신고된 소원</button>
+            <button class="admin-button admin-button--quiet" type="button" data-filter="hidden" aria-pressed="false">숨긴 소원</button>
+            <button class="admin-button admin-button--quiet" type="button" data-filter="all" aria-pressed="false">전체</button>
+            <button class="admin-button admin-button--quiet" type="button" id="reload">새로고침</button>
+        </div>
+        <p id="status" class="admin-note" role="status"></p>
+        <ul id="list" class="wa-list"></ul>
+        <p><a href="/play/christmas-zone/">소원 트리 열기</a> · <a href="/admin/">관리 첫 화면</a></p>
+    </section>
+</main>
+
+<script src="/js/admin-lock.js"></script>
+<script>
+(function () {
+    "use strict";
+
+    var KEY = "ullim-admin-wish-key";
+    var REASONS = { offensive: "욕설·혐오", personal: "개인정보", spam: "광고·도배", other: "기타" };
+    var filter = "flagged";
+    var wishes = [];
+    var $ = function (id) { return document.getElementById(id); };
+
+    function hashText(text) {
+        return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function (buf) {
+            return Array.from(new Uint8Array(buf)).map(function (n) { return n.toString(16).padStart(2, "0"); }).join("");
+        });
+    }
+
+    function call(path, body) {
+        return fetch(path, {
+            method: body ? "POST" : "GET",
+            headers: { "Content-Type": "application/json", "X-Admin-Key": sessionStorage.getItem(KEY) || "" },
+            body: body ? JSON.stringify(body) : undefined,
+            cache: "no-store"
+        }).then(function (r) {
+            if (!r.ok) throw new Error(r.status);
+            return r.json();
+        });
+    }
+
+    function render() {
+        var list = $("list");
+        list.replaceChildren();
+        var shown = wishes.filter(function (w) {
+            if (filter === "flagged") return w.reports > 0;
+            if (filter === "hidden") return w.hidden;
+            return true;
+        });
+        $("status").textContent = "전체 " + wishes.length + "개 중 " + shown.length + "개 표시";
+        shown.forEach(function (w) {
+            var li = document.createElement("li");
+            li.className = "wa-item" + (w.hidden ? " is-hidden" : "") + (w.reports ? " is-flagged" : "");
+            var body = document.createElement("div");
+            var text = document.createElement("p");
+            text.className = "wa-text";
+            text.textContent = w.text;
+            var meta = document.createElement("p");
+            meta.className = "wa-meta";
+            meta.textContent = (w.name || "익명") + " / " + (w.region || "-") + " / " + new Date(w.created).toLocaleString("ko-KR") + (w.hidden ? " / 숨김" : "");
+            if (w.reports) {
+                var flag = document.createElement("span");
+                flag.className = "wa-flag";
+                flag.textContent = "  신고 " + w.reports + "건 (" + w.reasons.map(function (r) { return REASONS[r] || r; }).join(", ") + ")";
+                meta.append(flag);
+            }
+            body.append(text, meta);
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "admin-button" + (w.hidden ? "" : " admin-button--quiet");
+            btn.textContent = w.hidden ? "다시 보이기" : "숨기기";
+            btn.addEventListener("click", function () {
+                btn.disabled = true;
+                call("/api/wish/admin/set", { id: w.id, hidden: !w.hidden }).then(load).catch(fail);
+            });
+            li.append(body, btn);
+            list.append(li);
+        });
+    }
+
+    function fail(err) {
+        if (String(err.message) === "403") {
+            sessionStorage.removeItem(KEY);
+            location.reload();
+            return;
+        }
+        $("status").textContent = "불러오지 못했습니다. 이 페이지는 이 컴퓨터에서 'python tools/dev_server.py'로 연 서버에서만 동작합니다.";
+    }
+
+    function load() {
+        return call("/api/wish/admin/list").then(function (d) {
+            wishes = d.wishes || [];
+            render();
+        }).catch(fail);
+    }
+
+    function open() {
+        $("gate").hidden = true;
+        $("panel").hidden = false;
+        load();
+    }
+
+    document.querySelectorAll("[data-filter]").forEach(function (b) {
+        b.addEventListener("click", function () {
+            filter = b.getAttribute("data-filter");
+            document.querySelectorAll("[data-filter]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+            render();
+        });
+    });
+    $("reload").addEventListener("click", load);
+
+    if (!window.UllimAdminLock) {
+        $("gateCopy").textContent = "비밀번호가 아직 설정되지 않았습니다.";
+        $("gateForm").hidden = true;
+    } else if (sessionStorage.getItem(KEY) === window.UllimAdminLock) {
+        open();
+    }
+
+    $("gateForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        hashText($("adminPass").value).then(function (hash) {
+            if (hash !== window.UllimAdminLock) {
+                $("gateCopy").textContent = "비밀번호가 다릅니다.";
+                return;
+            }
+            sessionStorage.setItem(KEY, hash);
+            open();
+        });
+    });
+})();
+</script>
+</body>
+</html>

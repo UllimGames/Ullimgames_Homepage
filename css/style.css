@@ -1712,6 +1712,19 @@ a.store-badge[href]:hover {
     font-style: italic;
 }
 
+/* "What changed" box at the top of a policy */
+.legal-notice {
+    margin: 14px 0 22px;
+    padding: 14px 18px;
+    font-style: normal;
+    color: #334155;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+}
+.legal-notice strong { color: #92400e; }
+.legal-notice ul { margin: 8px 0 0; padding-left: 18px; }
+
 .contact-box {
     margin: 16px 0 8px;
     padding: 18px 20px;
@@ -2079,6 +2092,18 @@ body.is-sidebar-open .play-cta {
         radial-gradient(circle at 50% 45%, #38bdf8 0%, #0c4a6e 70%);
     background-size: auto 92%, cover;
     background-position: center 40%, center;
+}
+
+.ph-card-media--wish {
+    background-color: #142340;
+    background-image:
+        radial-gradient(circle at 22% 30%, rgba(255, 255, 255, .7) 0 1.5px, transparent 2px),
+        radial-gradient(circle at 70% 18%, rgba(255, 255, 255, .6) 0 1.5px, transparent 2px),
+        radial-gradient(circle at 84% 52%, rgba(255, 255, 255, .5) 0 1.5px, transparent 2px),
+        url("../images/play/wish-tree-card.svg"),
+        linear-gradient(180deg, #142340 0%, #2c4a7c 100%);
+    background-size: 90px 90px, 120px 120px, 70px 70px, auto 88%, cover;
+    background-position: 0 0, 0 0, 0 0, center bottom, center;
 }
 
 .ph-card-media--soon {

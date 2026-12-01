@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>크리스마스 소원 트리 | 울림게임즈</title>
+    <meta name="description" content="소원 카드를 꾸며 트리에 걸면 전 세계 사람들의 하늘에 눈처럼 내려요. 울림게임즈의 크리스마스 웹 이벤트. Make a Christmas wish with people around the world.">
+    <link rel="canonical" href="https://ullimgames.com/play/christmas-zone/">
+    <meta name="theme-color" content="#0f1830">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="울림게임즈 Ullim Games">
+    <meta property="og:url" content="https://ullimgames.com/play/christmas-zone/">
+    <meta property="og:title" content="크리스마스 소원 트리 | Christmas Wish Tree">
+    <meta property="og:description" content="카드에 소원을 적어 트리에 걸어 보세요. Hang your wish on the tree.">
+    <meta property="og:image" content="https://ullimgames.com/images/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/favicon.ico?v=clear1" sizes="48x48">
+    <link rel="icon" href="/images/favicon.png?v=clear1" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=clear1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@700&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+    <link rel="stylesheet" href="/play/christmas-zone/wish.css?v=19">
+    <script src="/js/analytics.js?v=1"></script>
+</head>
+<body class="wish-page">
+
+<!-- The whole scene sits behind the page: night sky, snow, falling wish tags, Santa, tree, globe. -->
+<div class="wish-sky" id="wishSky">
+    <!-- Painted background (art/bg-wide.webp, art/bg-tall.webp). Until it exists, the drawn market below is used. -->
+    <div class="scene-bg" aria-hidden="true"></div>
+    <canvas class="scene-depth" id="sceneDepth" aria-hidden="true"></canvas>
+    <div class="wish-moon" aria-hidden="true"></div>
+    <canvas class="scene-canvas" id="wishSnowBack" aria-hidden="true"></canvas>
+
+    <div class="wish-ground" id="wishGround" aria-hidden="true">
+        <svg class="market" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice">
+            <defs>
+                <linearGradient id="chalet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a22"/><stop offset="1" stop-color="#1d1512"/></linearGradient>
+                <radialGradient id="window"><stop offset="0" stop-color="#ffe3a3"/><stop offset=".6" stop-color="#ffb04a"/><stop offset="1" stop-color="#c9661c"/></radialGradient>
+            </defs>
+            <path class="market-far" fill="#22314f" d="M0 150h60v-40l30-30 30 30v-20h40v60h50v-70l20-60 20 60v70h70v-50l40-30 40 30v50h80V90l35-35 35 35v60h90v-55l30-25 30 25v55h80v-40l45-35 45 35v40h70V70l25-50 25 50v80h80v-45l40-30 40 30v45h70V300H0z"/>
+            <g class="market-stalls">
+                <g transform="translate(40 160)"><path d="M0 50 70 0l70 50z" fill="#efe6d8"/><rect x="10" y="48" width="120" height="90" fill="url(#chalet)"/><rect x="24" y="64" width="92" height="34" rx="3" fill="url(#window)"/><path d="M10 60h120" stroke="#9e1f2b" stroke-width="8"/></g>
+                <g transform="translate(250 175)"><path d="M0 46 60 0l60 46z" fill="#efe6d8"/><rect x="8" y="44" width="104" height="82" fill="url(#chalet)"/><rect x="20" y="60" width="80" height="30" rx="3" fill="url(#window)"/><path d="M8 56h104" stroke="#2c5e47" stroke-width="7"/></g>
+                <g transform="translate(1060 170)"><path d="M0 48 66 0l66 48z" fill="#efe6d8"/><rect x="9" y="46" width="114" height="86" fill="url(#chalet)"/><rect x="22" y="62" width="88" height="32" rx="3" fill="url(#window)"/><path d="M9 58h114" stroke="#9e1f2b" stroke-width="8"/></g>
+                <g transform="translate(1260 160)"><path d="M0 50 70 0l70 50z" fill="#efe6d8"/><rect x="10" y="48" width="120" height="90" fill="url(#chalet)"/><rect x="24" y="64" width="92" height="34" rx="3" fill="url(#window)"/><path d="M10 60h120" stroke="#b07a2a" stroke-width="8"/></g>
+            </g>
+            <path d="M0 262c240-18 480-22 720-20s480 6 720 18v40H0z" fill="#dfe6ee"/>
+            <path d="M0 280c300-10 600-12 900-10s400 4 540 8v22H0z" fill="#f1f4f8"/>
+        </svg>
+    </div>
+
+    <!-- Light-particle globe over the street (js/wish-globe.js). -->
+    <button class="wish-orb" id="wishOrb" type="button" hidden data-i18n-aria="orbAria">
+        <span class="wish-orb-beam" aria-hidden="true"></span>
+        <span class="wish-orb-halo" aria-hidden="true"></span>
+        <canvas id="wishOrbCanvas" aria-hidden="true"></canvas>
+    </button>
+
+    <div class="tree-glow" aria-hidden="true"></div>
+    <button class="wish-tree" id="wishTree" type="button" data-i18n-aria="treeAria">
+        <img class="art-img" id="treeImg" alt="" draggable="false">
+        <span class="ground-ao" aria-hidden="true"></span><span class="ground-snow" aria-hidden="true"></span>
+        <svg class="art-fallback" viewBox="0 0 300 380" aria-hidden="true">
+            <defs>
+                <radialGradient id="starGlow"><stop offset="0" stop-color="#fff3c4" stop-opacity=".9"/><stop offset="1" stop-color="#f3c45c" stop-opacity="0"/></radialGradient>
+                <linearGradient id="pine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f3a2e"/><stop offset=".55" stop-color="#1d5a45"/><stop offset="1" stop-color="#123f32"/></linearGradient>
+            </defs>
+            <rect x="136" y="318" width="28" height="40" rx="3" fill="#4a2f22"/>
+            <path d="M150 52 70 170h40L44 260h52L22 330h256l-74-70h52l-66-90h40z" fill="url(#pine)"/>
+            <path d="M88 160c40 16 84 16 124 0M66 250c56 22 116 22 172 0M40 322c72 24 148 24 220 0" stroke="#f3c45c" stroke-width="1.6" fill="none" opacity=".7"/>
+            <g class="tree-lights">
+                <circle cx="104" cy="166" r="4.5" fill="#ffd98a"/><circle cx="150" cy="174" r="4.5" fill="#ffd98a"/><circle cx="196" cy="166" r="4.5" fill="#ffd98a"/>
+                <circle cx="84" cy="256" r="4.5" fill="#ffd98a"/><circle cx="128" cy="268" r="4.5" fill="#ffd98a"/><circle cx="174" cy="268" r="4.5" fill="#ffd98a"/><circle cx="218" cy="256" r="4.5" fill="#ffd98a"/>
+                <circle cx="62" cy="328" r="4.5" fill="#ffd98a"/><circle cx="112" cy="340" r="4.5" fill="#ffd98a"/><circle cx="166" cy="342" r="4.5" fill="#ffd98a"/><circle cx="216" cy="336" r="4.5" fill="#ffd98a"/>
+            </g>
+            <g fill="#9e1f2b"><circle cx="126" cy="210" r="7"/><circle cx="186" cy="222" r="7"/><circle cx="102" cy="296" r="7"/><circle cx="202" cy="300" r="7"/></g>
+            <g id="wishStar" class="tree-star">
+                <circle cx="150" cy="44" r="40" fill="url(#starGlow)" class="tree-star-glow"/>
+                <path d="m150 18 7.6 16.4 17.9 2-13.3 12.2 3.7 17.6L150 57.4l-15.9 8.8 3.7-17.6-13.3-12.2 17.9-2z" fill="#f3c45c"/>
+            </g>
+        </svg>
+    </button>
+
+    <button class="wish-globe" id="wishGlobe" type="button" data-i18n-aria="globeAria">
+        <img class="art-img" id="globeImg" alt="" draggable="false">
+        <span class="ground-ao" aria-hidden="true"></span><span class="ground-snow" aria-hidden="true"></span>
+        <svg class="art-fallback" viewBox="0 0 120 140" aria-hidden="true">
+            <circle cx="60" cy="58" r="50" fill="#9fc3e6" opacity=".3"/>
+            <circle cx="60" cy="58" r="50" fill="none" stroke="#e8f1fa" stroke-width="3" opacity=".8"/>
+            <path d="M18 78c14-8 70-8 84 0a50 50 0 0 1-84 0z" fill="#eaf1f7"/>
+            <path d="M60 30 46 54h8l-12 18h36L66 54h8z" fill="#1d5a45"/>
+            <g class="globe-flakes" fill="#fff"><circle cx="34" cy="40" r="1.8"/><circle cx="82" cy="34" r="1.6"/><circle cx="50" cy="26" r="1.4"/><circle cx="88" cy="52" r="1.8"/><circle cx="30" cy="62" r="1.5"/></g>
+            <path d="M18 104h84l-8 26H26z" fill="#3a2a22"/>
+            <rect x="14" y="98" width="92" height="10" rx="3" fill="#b07a2a"/>
+        </svg>
+    </button>
+
+    <!-- Street life (js/wish-street.js): the broom on the right-hand stall, the sweeper and his dust. -->
+    <button class="wish-broom" id="wishBroom" type="button" hidden data-i18n-aria="broomAria">
+        <img alt="" draggable="false">
+    </button>
+    <!-- Cards that landed on the square, and the heap they get swept into (number = all wishes kept). -->
+    <div class="wish-ground-cards" id="wishGroundCards"></div>
+    <button class="wheap" id="wishHeap" type="button" hidden data-i18n-aria="pileAria"><span class="wheap-bits"></span><span class="wheap-tops"></span><span class="wheap-count">0</span></button>
+    <div class="wish-sweeper" id="wishSweeper" hidden aria-hidden="true"><div class="wish-sweeper-sprite"></div></div>
+    <div class="wish-dust" id="wishDust" aria-hidden="true"></div>
+
+    <div class="wish-tags" id="wishTags"></div>
+
+    <button class="wish-santa" id="wishSanta" type="button" hidden data-i18n-aria="santaAria">
+        <img class="art-img" id="santaImg" alt="" draggable="false">
+        <svg class="art-fallback" viewBox="0 0 240 90" aria-hidden="true">
+            <path d="M34 50c6-8 20-9 28-3l6 5-4 6c-8 5-22 5-30-1z" fill="#6b4630"/>
+            <path d="M38 58l-5 14M48 59l-2 14M58 58l3 13" stroke="#4a2f22" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="28" cy="45" r="7" fill="#6b4630"/><circle cx="22" cy="45" r="3" fill="#e2474f"/>
+            <path d="M30 38l-4-10m4 10 6-9m-10 1-5-4m11 3 4-5" stroke="#d7b98a" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M66 54C86 58 98 56 112 54" stroke="#f3c45c" stroke-width="1.6" fill="none"/>
+            <path d="M112 40h74c8 0 12 6 10 13l-3 9h-78c-6 0-9-4-8-9z" fill="#9e1f2b"/>
+            <path d="M110 70h88c6 0 9-4 10-8" stroke="#e9c46a" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <rect x="150" y="26" width="22" height="16" rx="3" fill="#1d5a45"/>
+            <circle cx="134" cy="26" r="9" fill="#f6d3b5"/><path d="M124 24c0-10 8-14 16-12l6 3-4 3c-6-2-12 0-18 6z" fill="#9e1f2b"/>
+            <path d="M126 28c2 9 14 10 17 1-5 3-12 3-17-1z" fill="#fff"/><path d="M122 40c0-6 6-10 13-10s12 4 12 10z" fill="#9e1f2b"/>
+        </svg>
+    </button>
+
+    <div class="wish-gifts" id="wishGifts"></div>
+    <canvas class="scene-canvas scene-front" id="wishFront" aria-hidden="true"></canvas>
+    <div class="scene-grade" aria-hidden="true"></div>
+</div>
+
+<header class="wish-header">
+    <a class="wish-back" href="/play/">
+        <span aria-hidden="true">←</span>
+        <span data-i18n="back">플레이 공간</span>
+    </a>
+    <!-- Head count: a person icon and a number; the full sentence shows on hover / focus. -->
+    <p class="wish-presence" id="wishPresence" data-state="connecting" role="status" aria-live="polite" tabindex="0">
+        <span class="wish-presence-person" aria-hidden="true">
+            <svg class="wish-presence-icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.6-3.9 3.5-6.2 7.2-6.2s6.6 2.3 7.2 6.2"/></svg>
+        </span>
+        <span class="wish-presence-count" id="wishPresenceCount" aria-hidden="true">·</span>
+        <span class="wish-presence-tip" id="wishPresenceText">트리에 불을 켜는 중…</span>
+    </p>
+    <!-- Language menu (themed list, not the system one). -->
+    <div class="wish-lang">
+        <button class="wish-lang-btn" id="wishLangBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9M12 3C9.4 5.6 8.1 8.6 8.1 12s1.3 6.4 3.9 9"/></svg>
+            <span id="wishLangName"></span>
+            <svg class="wish-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
+        </button>
+        <ul class="wish-menu wish-menu--down" id="wishLang" role="listbox" hidden data-i18n-aria="langLabel"></ul>
+    </div>
+</header>
+
+<!-- Carol player (js/wish-music.js). Hidden until audio/playlist.json lists a song. -->
+<div class="wish-music" id="wishMusic" hidden>
+    <button class="wish-music-play" id="musicPlay" type="button" aria-pressed="false" aria-label="Play">
+        <span class="wish-music-disc" aria-hidden="true"></span>
+        <span class="wish-music-state" aria-hidden="true"></span>
+    </button>
+    <div class="wish-music-vol">
+        <button class="wish-music-speaker" id="musicMute" type="button" aria-pressed="false" aria-label="Mute">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="slash" d="M4 4l16 16"/></svg>
+        </button>
+        <input class="wish-music-range" id="musicVolume" type="range" min="0" max="100" value="45" aria-label="Volume">
+    </div>
+    <div class="wish-music-pick">
+        <button class="wish-music-title" id="musicTitleBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span id="musicTitle"></span>
+            <svg class="wish-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14l5-5 5 5"/></svg>
+        </button>
+        <ul class="wish-menu wish-menu--up" id="musicList" role="listbox" hidden aria-label="Songs"></ul>
+    </div>
+</div>
+
+<a class="wish-home" href="/" aria-label="Ullim Games">
+    <img src="/images/ullimgames_logo.png" alt="" width="185" height="204">
+</a>
+
+<main class="wish-main" id="main">
+    <div class="wish-intro">
+        <h1 class="wish-title" data-i18n="title">크리스마스
+소원 트리</h1>
+        <p class="wish-lead" data-i18n="lead">카드에 소원을 적어 보내면,
+하늘에서 눈처럼 내려와 전 세계 사람들이 함께 볼 수 있어요.</p>
+    </div>
+
+    <div class="wish-cta">
+        <button class="wish-write" id="writeBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14 6.6l3.4 3.4"/></svg>
+            <span data-i18n="write">소원 쓰기</span>
+        </button>
+    </div>
+</main>
+
+<!-- Write a wish -->
+<dialog class="wdialog wdialog--compose" id="composeDialog" aria-labelledby="composeTitle">
+    <form id="composeForm" class="compose" novalidate>
+        <h2 class="wdialog-title" id="composeTitle" data-i18n="composeTitle">소원 카드 꾸미기</h2>
+        <div class="compose-grid">
+            <div class="compose-preview" id="composePreview" aria-hidden="true"></div>
+            <div class="compose-fields">
+                <fieldset class="field">
+                    <legend data-i18n="artLabel">그림</legend>
+                    <div class="picker picker--art" id="artPicker"></div>
+                </fieldset>
+                <fieldset class="field">
+                    <legend data-i18n="paperLabel">배경</legend>
+                    <div class="picker picker--paper" id="paperPicker"></div>
+                </fieldset>
+                <fieldset class="field">
+                    <legend data-i18n="sealLabel">실링</legend>
+                    <div class="picker picker--seal" id="sealPicker"></div>
+                </fieldset>
+                <div class="field">
+                    <div class="field-row">
+                        <label for="wishText" data-i18n="textLabel">소원</label>
+                        <span class="field-count" id="wishCount">0 / 140</span>
+                    </div>
+                    <textarea id="wishText" rows="4" maxlength="140" data-i18n-ph="textPh" required></textarea>
+                </div>
+                <div class="field">
+                    <label for="wishName" data-i18n="nameLabel">보내는 이 (선택)</label>
+                    <input id="wishName" type="text" maxlength="16" autocomplete="off" data-i18n-ph="namePh">
+                </div>
+                <p class="compose-privacy" data-i18n="privacyHint"></p>
+                <p class="compose-error" id="composeError" role="alert"></p>
+            </div>
+        </div>
+        <div class="wdialog-actions">
+            <button class="wbtn" type="button" id="composeCancel" data-i18n="cancel">취소</button>
+            <button class="wbtn is-primary" type="submit" id="composeSend" data-i18n="send">소원 빌기</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- Read a wish / report it -->
+<dialog class="wdialog wdialog--read" id="readDialog" aria-labelledby="readTitle">
+    <div id="readView">
+        <h2 class="wdialog-title" id="readTitle"></h2>
+        <div class="read-card" id="readCard"></div>
+        <time class="read-date" id="readDate"></time>
+        <div class="wdialog-actions">
+            <button class="wbtn is-quiet" type="button" id="reportOpen">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>
+                <span data-i18n="report">신고</span>
+            </button>
+            <button class="wbtn is-primary" type="button" id="readClose" data-i18n="close">닫기</button>
+        </div>
+    </div>
+    <div id="reportView" hidden>
+        <h2 class="wdialog-title" data-i18n="reportTitle">이 소원을 신고할까요?</h2>
+        <p class="wdialog-lead" data-i18n="reportLead"></p>
+        <form id="reportForm" class="report-list">
+            <label><input type="radio" name="reason" value="offensive"><span data-i18n="reasonOffensive"></span></label>
+            <label><input type="radio" name="reason" value="personal"><span data-i18n="reasonPersonal"></span></label>
+            <label><input type="radio" name="reason" value="spam"><span data-i18n="reasonSpam"></span></label>
+            <label><input type="radio" name="reason" value="other"><span data-i18n="reasonOther"></span></label>
+            <div class="wdialog-actions">
+                <button class="wbtn" type="button" id="reportBack" data-i18n="cancel">취소</button>
+                <button class="wbtn is-danger" type="submit" id="reportSend" data-i18n="reportSend" disabled>신고하기</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+<!-- Santa's gift -->
+<dialog class="wdialog wdialog--gift" id="giftDialog" aria-labelledby="giftTitle">
+    <div class="gift-burst" aria-hidden="true">🎁</div>
+    <h2 class="wdialog-title" id="giftTitle" data-i18n="giftTitle">산타의 선물</h2>
+    <p class="gift-text" id="giftText"></p>
+    <div class="wdialog-actions">
+        <button class="wbtn is-primary" type="button" id="giftClose" data-i18n="close">닫기</button>
+    </div>
+</dialog>
+
+<p class="wish-toast" id="wishToast" role="status" aria-live="polite"></p>
+<p class="wish-version" id="wishVersion"></p>
+
+<script src="/play/christmas-zone/js/wish-version.js?v=19"></script>
+<script src="/play/christmas-zone/js/wish-i18n.js?v=19"></script>
+<script src="/play/christmas-zone/js/wish-art.js?v=19"></script>
+<script src="/play/christmas-zone/js/wish-translate.js?v=19"></script>
+<script src="/play/christmas-zone/js/wish-card.js?v=19"></script>
+<script src="/play/christmas-zone/js/wish-backend.js?v=19"></script>
+<script src="/play/christmas-zone/js/wish-depth.js?v=19"></script>
+<script src="/play/christmas-zone/js/wish-street.js?v=19"></script>
+<script src="/play/christmas-zone/js/wish-globe.js?v=19"></script>
+<script src="/play/christmas-zone/js/wish-scene.js?v=19"></script>
+<script src="/play/christmas-zone/js/wish-app.js?v=19"></script>
+<script src="/play/christmas-zone/js/wish-music.js?v=19"></script>
+</body>
+</html>

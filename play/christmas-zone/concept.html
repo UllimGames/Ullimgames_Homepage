@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>소원 트리 그림 목표 | 내부용</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@700&display=swap">
+    <style>
+        :root { --ink: #2a2622; --muted: #6f655a; --line: #e2d8c8; --wine: #9e1f2b; --gold: #c99a3a; --paper: #fbf7ef; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif; color: var(--ink); background: var(--paper); line-height: 1.6; }
+        main { max-width: 1120px; margin: 0 auto; padding: 40px 24px 80px; }
+        h1 { font-family: "Noto Serif KR", serif; font-size: 34px; margin: 0 0 6px; }
+        h2 { font-family: "Noto Serif KR", serif; font-size: 22px; margin: 56px 0 12px; }
+        .lead { margin: 0; color: var(--muted); max-width: 46em; }
+        .note { font-size: 13px; color: var(--muted); }
+
+        /* target scene */
+        .frame { position: relative; margin-top: 24px; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(10, 16, 32, .35); }
+        .frame svg { display: block; width: 100%; height: auto; }
+        .pin { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: #fff6e2; color: var(--wine); font: 800 14px/28px Pretendard, sans-serif; text-align: center; box-shadow: 0 0 0 3px rgba(158, 31, 43, .85), 0 4px 10px rgba(0, 0, 0, .4); }
+        .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px 22px; margin: 18px 0 0; padding: 0; list-style: none; }
+        .legend li { display: flex; gap: 10px; font-size: 14px; }
+        .legend b { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--wine); color: #fff; font-size: 12px; line-height: 24px; text-align: center; }
+
+        /* layers */
+        .layers { display: grid; gap: 6px; margin-top: 12px; }
+        .layer { display: grid; grid-template-columns: 170px 1fr 150px; gap: 16px; align-items: center; padding: 12px 16px; border-radius: 10px; color: #fff; }
+        .layer span:last-child { font-size: 13px; opacity: .85; text-align: right; }
+        .l6 { background: #3a2f2a; } .l5 { background: #6b4b2a; } .l4 { background: #7c2532; } .l3 { background: #1d5a45; } .l2 { background: #2d3d68; } .l1 { background: #16213f; }
+
+        /* card anatomy */
+        .cards { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; margin-top: 12px; }
+        .demo { position: relative; width: 240px; aspect-ratio: 3/4; border-radius: 12px; overflow: hidden; box-shadow: 0 14px 30px rgba(0, 0, 0, .3); display: flex; flex-direction: column; align-items: center; }
+        .demo .frame-line { position: absolute; inset: 8px; border: 1px solid rgba(233, 196, 106, .6); border-radius: 7px; }
+        .demo .seal { position: absolute; top: 3%; left: 50%; width: 19%; aspect-ratio: 1; transform: translateX(-50%) rotate(-8deg); border-radius: 48% 52% 50% 50%; display: grid; place-items: center; color: rgba(255, 255, 255, .6); box-shadow: 0 3px 6px rgba(0, 0, 0, .4); }
+        .demo .art { flex: 0 0 47%; width: 100%; display: grid; place-items: center; padding-top: 18%; }
+        .demo .noteb { flex: 1; width: 84%; margin-bottom: 9%; border-radius: 7px; background: rgba(255, 250, 238, .93); padding: 14px 16px 10px; display: flex; flex-direction: column; }
+        .demo .noteb p { margin: 0; font-family: "Nanum Pen Script", cursive; font-size: 24px; line-height: 1.05; color: #2f2219; }
+        .demo .noteb small { margin-top: auto; font-size: 12px; font-weight: 600; color: #7a5a44; display: flex; gap: 6px; align-items: center; }
+        .demo .noteb small img { height: 12px; border-radius: 2px; }
+        .velvet { background: radial-gradient(circle at 50% 50%, rgba(233, 196, 106, .14) 0 6px, transparent 7px) 0 0 / 24px 24px, radial-gradient(120% 80% at 50% 0%, #a3203a, #5a0d18); }
+        .night { background: radial-gradient(circle at 25% 35%, rgba(255, 226, 150, .9) 0 1px, transparent 1.6px) 0 0 / 38px 38px, radial-gradient(circle at 70% 70%, rgba(255, 255, 255, .6) 0 1px, transparent 1.6px) 0 0 / 30px 30px, radial-gradient(120% 90% at 50% 0%, #2a3b72, #0f1833); }
+        .kraft { background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, .3) 0 1.5px, transparent 2px) 0 0 / 30px 30px, linear-gradient(135deg, #cfa878, #b48a5c); }
+        .anatomy { flex: 1; min-width: 260px; margin: 0; padding-left: 20px; font-size: 14px; }
+        .anatomy li { margin-bottom: 6px; }
+
+        /* asset plan */
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+        th { font-size: 13px; color: var(--muted); font-weight: 700; }
+        td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+        tfoot td { font-weight: 800; border-bottom: 0; }
+        .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #efe4d0; }
+        .tag.nb { background: #e2ecf8; color: #23467a; }
+        .tag.ff { background: #fbe3e3; color: #8a1f2b; }
+        .grid-demo { display: inline-grid; grid-template-columns: repeat(4, 10px); gap: 2px; vertical-align: middle; margin-right: 6px; }
+        .grid-demo i { width: 10px; height: 10px; border-radius: 50%; background: #b8293a; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>소원 트리, 이렇게 만들 계획입니다</h1>
+    <p class="lead">유럽 크리스마스 마켓의 해 질 녘. 차가운 푸른 하늘 아래 노점과 트리가 주황빛으로 빛나고, 전 세계의 소원 카드가 눈처럼 내려옵니다. 아래 장면은 구도와 배치를 보여 주는 설계도이고, 실제 그림은 AI로 그린 회화 느낌의 일러스트로 바뀝니다.</p>
+
+    <h2>목표 장면 (PC 화면)</h2>
+    <div class="frame">
+        <svg viewBox="0 0 1600 900" role="img" aria-label="목표 장면 설계도">
+            <defs>
+                <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#0a1226"/><stop offset=".5" stop-color="#1b2b55"/><stop offset=".78" stop-color="#3c4676"/><stop offset="1" stop-color="#6a5874"/>
+                </linearGradient>
+                <radialGradient id="warm" cx=".5" cy="1" r=".7"><stop offset="0" stop-color="#ffb35c" stop-opacity=".55"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient>
+                <radialGradient id="treeGlow"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+                <radialGradient id="bulb"><stop offset="0" stop-color="#fff4cf"/><stop offset=".3" stop-color="#ffcf7a" stop-opacity=".9"/><stop offset="1" stop-color="#ff9d3c" stop-opacity="0"/></radialGradient>
+                <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3326"/><stop offset="1" stop-color="#22160f"/></linearGradient>
+                <radialGradient id="win"><stop offset="0" stop-color="#ffe7ad"/><stop offset=".6" stop-color="#ffad45"/><stop offset="1" stop-color="#b85a17"/></radialGradient>
+                <linearGradient id="pine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d3428"/><stop offset=".55" stop-color="#1e5c46"/><stop offset="1" stop-color="#0f3a2e"/></linearGradient>
+                <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+            </defs>
+            <rect width="1600" height="900" fill="url(#sky)"/>
+            <rect width="1600" height="900" fill="url(#warm)"/>
+            <!-- far town -->
+            <path d="M0 560h70v-60l40-40 40 40v-30h50v90h60v-110l26-90 26 90v110h90v-70l50-40 50 40v70h110V470l45-45 45 45v90h120v-70l40-35 40 35v70h100v-55l55-45 55 45v55h90V430l30-70 30 70v130h110v-60l50-40 50 40v60h80v340H0z" fill="#25325a"/>
+            <g fill="#ffcf7a" opacity=".7"><rect x="250" y="500" width="8" height="12"/><rect x="560" y="510" width="8" height="12"/><rect x="990" y="490" width="8" height="12"/><rect x="1310" y="505" width="8" height="12"/></g>
+            <!-- string lights -->
+            <path d="M-20 60 Q800 230 1620 110" stroke="#1a120c" stroke-width="2" fill="none"/>
+            <path d="M-20 170 Q800 290 1620 140" stroke="#1a120c" stroke-width="2" fill="none"/>
+            <g fill="url(#bulb)">
+                <circle cx="100" cy="88" r="16"/><circle cx="260" cy="118" r="16"/><circle cx="420" cy="140" r="16"/><circle cx="580" cy="155" r="16"/><circle cx="740" cy="162" r="16"/><circle cx="900" cy="160" r="16"/><circle cx="1060" cy="150" r="16"/><circle cx="1220" cy="135" r="16"/><circle cx="1380" cy="122" r="16"/><circle cx="1540" cy="112" r="16"/>
+                <circle cx="180" cy="196" r="13"/><circle cx="420" cy="222" r="13"/><circle cx="660" cy="236" r="13"/><circle cx="900" cy="234" r="13"/><circle cx="1140" cy="214" r="13"/><circle cx="1380" cy="180" r="13"/>
+            </g>
+            <!-- market chalets left -->
+            <g>
+                <path d="M30 600 140 520 250 600z" fill="#eee5d6"/><rect x="45" y="598" width="190" height="150" fill="url(#wood)"/><rect x="65" y="625" width="150" height="56" rx="4" fill="url(#win)"/><path d="M45 612h190" stroke="#9e1f2b" stroke-width="12"/>
+                <path d="M270 620 365 550 460 620z" fill="#eee5d6"/><rect x="283" y="618" width="164" height="130" fill="url(#wood)"/><rect x="300" y="642" width="130" height="48" rx="4" fill="url(#win)"/><path d="M283 630h164" stroke="#2c5e47" stroke-width="10"/>
+            </g>
+            <!-- market chalets right -->
+            <g>
+                <path d="M1300 610 1400 535 1500 610z" fill="#eee5d6"/><rect x="1314" y="608" width="172" height="140" fill="url(#wood)"/><rect x="1332" y="634" width="136" height="52" rx="4" fill="url(#win)"/><path d="M1314 621h172" stroke="#b07a2a" stroke-width="11"/>
+            </g>
+            <!-- plaza -->
+            <path d="M0 730c300-30 700-36 1000-30s450 14 600 26v174H0z" fill="#d5dde8"/>
+            <path d="M0 790c400-20 900-24 1300-18s250 6 300 10v118H0z" fill="#eef2f7"/>
+            <!-- tree -->
+            <ellipse cx="980" cy="520" rx="330" ry="330" fill="url(#treeGlow)"/>
+            <g>
+                <rect x="965" y="720" width="30" height="40" fill="#3e281b"/>
+                <path d="M980 230 900 360h40l-90 140h55L800 640h70L760 735h440l-110-95h70l-105-140h55l-90-140h40z" fill="url(#pine)"/>
+                <path d="M910 360c45 18 95 18 140 0M870 500c70 24 150 24 220 0M800 640c110 28 250 28 360 0" stroke="#e9c46a" stroke-width="2.5" fill="none" opacity=".8"/>
+                <g fill="url(#bulb)"><circle cx="925" cy="368" r="11"/><circle cx="980" cy="378" r="11"/><circle cx="1035" cy="368" r="11"/><circle cx="890" cy="508" r="11"/><circle cx="960" cy="520" r="11"/><circle cx="1030" cy="518" r="11"/><circle cx="1075" cy="506" r="11"/><circle cx="830" cy="650" r="11"/><circle cx="920" cy="664" r="11"/><circle cx="1020" cy="666" r="11"/><circle cx="1120" cy="652" r="11"/></g>
+                <g fill="#9e1f2b"><circle cx="945" cy="430" r="10"/><circle cx="1020" cy="445" r="10"/><circle cx="905" cy="580" r="10"/><circle cx="1060" cy="590" r="10"/></g>
+                <g fill="#fff8ec"><rect x="968" y="440" width="18" height="24" rx="2" transform="rotate(-6 977 452)"/><rect x="990" y="590" width="18" height="24" rx="2" transform="rotate(8 999 602)"/></g>
+                <circle cx="980" cy="222" r="60" fill="url(#treeGlow)"/>
+                <path d="m980 186 10.6 22.9 25 2.8-18.6 17.1 5.2 24.6L980 241l-22.2 12.4 5.2-24.6-18.6-17.1 25-2.8z" fill="#f3c45c"/>
+            </g>
+            <!-- snow globe -->
+            <g transform="translate(1220 640)">
+                <circle cx="60" cy="58" r="50" fill="#9fc3e6" opacity=".3"/><circle cx="60" cy="58" r="50" fill="none" stroke="#eef5fb" stroke-width="3" opacity=".8"/>
+                <path d="M18 78c14-8 70-8 84 0a50 50 0 0 1-84 0z" fill="#eaf1f7"/><path d="M60 30 46 54h8l-12 18h36L66 54h8z" fill="#1d5a45"/>
+                <path d="M18 104h84l-8 26H26z" fill="#3a2a22"/><rect x="14" y="98" width="92" height="10" rx="3" fill="#b07a2a"/>
+            </g>
+            <!-- falling cards (portrait) -->
+            <g>
+                <g transform="translate(330 250) rotate(-8)"><rect width="96" height="128" rx="7" fill="#7a1422"/><rect x="10" y="62" width="76" height="54" rx="4" fill="#fffaf0"/><circle cx="48" cy="14" r="9" fill="#c4932f"/><line x1="48" y1="-40" x2="48" y2="5" stroke="#b8293a" stroke-width="2"/></g>
+                <g transform="translate(560 330) rotate(6) scale(.8)" opacity=".85"><rect width="96" height="128" rx="7" fill="#17234a"/><rect x="10" y="62" width="76" height="54" rx="4" fill="#fffaf0"/><circle cx="48" cy="14" r="9" fill="#a3192a"/><line x1="48" y1="-40" x2="48" y2="5" stroke="#b8293a" stroke-width="2"/></g>
+                <g transform="translate(1250 280) rotate(9)"><rect width="96" height="128" rx="7" fill="#c39b6c"/><rect x="10" y="62" width="76" height="54" rx="4" fill="#fffaf0"/><circle cx="48" cy="14" r="9" fill="#2a6a4c"/><line x1="48" y1="-40" x2="48" y2="5" stroke="#b8293a" stroke-width="2"/></g>
+                <g transform="translate(1440 420) rotate(-5) scale(.75)" opacity=".8"><rect width="96" height="128" rx="7" fill="#1f4d3a"/><rect x="10" y="62" width="76" height="54" rx="4" fill="#fffaf0"/><circle cx="48" cy="14" r="9" fill="#26407a"/><line x1="48" y1="-40" x2="48" y2="5" stroke="#b8293a" stroke-width="2"/></g>
+            </g>
+            <!-- sleigh silhouette -->
+            <g transform="translate(560 120)" opacity=".95">
+                <path d="M60 30h70c8 0 12 6 10 13l-3 9H64c-6 0-9-4-8-9z" fill="#9e1f2b"/><circle cx="82" cy="18" r="8" fill="#f6d3b5"/><path d="M73 16c0-9 7-12 14-10l5 3-4 2c-5-2-10 0-15 5z" fill="#9e1f2b"/>
+                <path d="M0 40c5-7 17-8 24-3l5 4-3 5c-7 4-19 4-26-1z" fill="#6b4630"/><path d="M30 44C40 46 50 45 58 44" stroke="#f3c45c" stroke-width="1.5"/>
+                <g fill="#ffd98a" opacity=".8"><circle cx="150" cy="56" r="2"/><circle cx="165" cy="60" r="1.6"/><circle cx="180" cy="58" r="1.3"/><circle cx="196" cy="63" r="1.1"/></g>
+            </g>
+            <!-- snow -->
+            <g fill="#fff" opacity=".8">
+                <circle cx="120" cy="300" r="2"/><circle cx="240" cy="420" r="2.5"/><circle cx="470" cy="260" r="1.8"/><circle cx="700" cy="400" r="2.2"/><circle cx="820" cy="300" r="1.6"/><circle cx="1150" cy="420" r="2.4"/><circle cx="1350" cy="250" r="1.8"/><circle cx="1500" cy="330" r="2.2"/><circle cx="1560" cy="520" r="2"/><circle cx="60" cy="480" r="2.4"/>
+            </g>
+            <g fill="#fff" opacity=".35" filter="url(#soft)"><circle cx="200" cy="700" r="14"/><circle cx="1480" cy="760" r="18"/><circle cx="700" cy="820" r="12"/></g>
+            <!-- vignette -->
+            <rect width="1600" height="900" fill="url(#warm)" opacity=".2"/>
+            <!-- UI -->
+            <text x="96" y="330" fill="#fff6e2" font-family="Noto Serif KR, serif" font-weight="700" font-size="58">크리스마스 소원 트리</text>
+            <rect x="96" y="560" width="230" height="64" rx="32" fill="#9e1f2b" stroke="#e9c46a" stroke-opacity=".5"/>
+            <text x="211" y="601" text-anchor="middle" fill="#fff" font-family="Pretendard, sans-serif" font-weight="700" font-size="22">소원 쓰기</text>
+        </svg>
+        <span class="pin" style="left:36%;top:56%">1</span>
+        <span class="pin" style="left:14%;top:12%">2</span>
+        <span class="pin" style="left:61%;top:58%">3</span>
+        <span class="pin" style="left:24%;top:30%">4</span>
+        <span class="pin" style="left:80%;top:73%">5</span>
+        <span class="pin" style="left:42%;top:13%">6</span>
+        <span class="pin" style="left:12%;top:80%">7</span>
+        <span class="pin" style="left:55%;top:87%">8</span>
+    </div>
+    <ul class="legend">
+        <li><b>1</b><span><strong>배경 그림</strong>: 노점, 오래된 건물, 성당 첨탑, 푸른 저녁 하늘. AI 그림 1장. 나중에 창문 불빛이 일렁이는 영상으로 교체</span></li>
+        <li><b>2</b><span><strong>전구 줄</strong>: 코드로 그림. 하나하나 깜빡이고 바람에 살짝 흔들림</span></li>
+        <li><b>3</b><span><strong>트리</strong>: AI 그림. 뒤에 따뜻한 빛이 숨 쉬듯 퍼지고, 누르면 흔들리며 소원이 열림</span></li>
+        <li><b>4</b><span><strong>소원 카드</strong>: 가까운 카드는 크고 선명하게, 먼 카드는 작고 흐리게. 빙글 돌며 떨어짐</span></li>
+        <li><b>5</b><span><strong>스노볼</strong>: AI 그림. 누르면 흔들리고 화면 전체에 눈보라</span></li>
+        <li><b>6</b><span><strong>산타 썰매</strong>: AI 그림. 금가루를 남기며 날아가고, 누르면 선물을 떨어뜨림</span></li>
+        <li><b>7</b><span><strong>빛망울</strong>: 코드로 그림. 앞쪽에 떠다니는 흐릿한 주황빛으로 깊이감을 줌</span></li>
+        <li><b>8</b><span><strong>눈</strong>: 코드로 그림. 앞뒤 두 겹으로 내려 원근감이 생김</span></li>
+    </ul>
+
+    <h2>화면을 쌓는 순서 (뒤에서 앞으로)</h2>
+    <p class="note">AI 그림은 한 장으로 끝나지 않고, 여러 장을 겹친 뒤 사이사이에 코드 효과를 끼워 넣습니다. 그래서 그림은 멈춰 있어도 화면은 살아 있게 보입니다.</p>
+    <div class="layers">
+        <div class="layer l1"><strong>배경</strong><span>노점과 하늘 그림 (나중에 반복 영상)</span><span>AI 그림</span></div>
+        <div class="layer l2"><strong>먼 눈</strong><span>작고 또렷한 눈송이</span><span>코드</span></div>
+        <div class="layer l3"><strong>트리, 스노볼</strong><span>투명 배경으로 잘라 낸 그림 + 뒤쪽 빛</span><span>AI 그림 + 코드</span></div>
+        <div class="layer l4"><strong>소원 카드, 산타</strong><span>떨어지고 날아다니는 것들</span><span>AI 그림 + 코드</span></div>
+        <div class="layer l5"><strong>전구, 빛망울, 가까운 눈</strong><span>가장 앞의 빛 효과</span><span>코드</span></div>
+        <div class="layer l6"><strong>글자와 버튼</strong><span>제목, 접속자 수, 소원 쓰기</span><span>코드</span></div>
+    </div>
+
+    <h2>소원 카드 (세로형)</h2>
+    <div class="cards">
+        <div class="demo velvet"><span class="frame-line"></span><span class="seal" style="background:radial-gradient(circle at 35% 30%,#f0cf72,#c4932f 55%,#85601a)">❄</span><div class="art" style="font-size:72px">☕</div><div class="noteb"><p>가족 모두 건강하고 따뜻한 연말 보내기</p><small>— 익명 <img src="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/kr.svg" alt="KR"></small></div></div>
+        <div class="demo night"><span class="frame-line"></span><span class="seal" style="background:radial-gradient(circle at 35% 30%,#d6404f,#a3192a 55%,#6c0c18)">★</span><div class="art" style="font-size:72px">🎠</div><div class="noteb"><p>来年こそ、北海道へ。</p><small>— Yuki <img src="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/jp.svg" alt="JP"></small></div></div>
+        <div class="demo kraft"><span class="frame-line"></span><span class="seal" style="background:radial-gradient(circle at 35% 30%,#4f9a73,#2a6a4c 55%,#163f2c)">▲</span><div class="art" style="font-size:72px">🦌</div><div class="noteb"><p>I hope grandma gets better.</p><small>— Mia <img src="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/us.svg" alt="US"></small></div></div>
+        <ol class="anatomy">
+            <li><strong>실링</strong>: 맨 위 가운데. 카드를 매다는 리본이 여기서 시작</li>
+            <li><strong>그림</strong>: 위쪽 절반. 지금 이모지 자리에 AI 일러스트가 들어감</li>
+            <li><strong>소원 메모</strong>: 아래쪽 크림색 종이에 손글씨</li>
+            <li><strong>보낸 이와 국기</strong>: 메모 맨 아래</li>
+            <li><strong>배경 종이</strong>: 벨벳, 밤하늘, 크라프트 등 6종. AI가 질감까지 그림</li>
+        </ol>
+    </div>
+
+    <h2>AI로 만들 그림과 예상 크레딧</h2>
+    <p class="note">Firefly 안의 Nano Banana 2 기준(1장당 2K 20크레딧, 4K 30크레딧, Adobe 표 기준이며 바뀔 수 있음). 작은 그림은 격자 한 장에 여러 개를 그려서 고르고 잘라 씁니다. 다시 뽑는 횟수를 줄이려고 모든 프롬프트에 크기, 배경색, 칸 배치를 정확히 적습니다.</p>
+    <table>
+        <thead><tr><th>그림</th><th>방식</th><th>모델</th><th class="num">크레딧</th></tr></thead>
+        <tbody>
+            <tr><td>PC 배경</td><td>1장, 16:9, 4K</td><td><span class="tag nb">Nano Banana 2</span></td><td class="num">30</td></tr>
+            <tr><td>모바일 배경</td><td>1장, 9:16, 4K (PC 배경을 참고로 첨부)</td><td><span class="tag nb">Nano Banana 2</span></td><td class="num">30</td></tr>
+            <tr><td>트리</td><td>1장, 3:4, 2K, 마젠타 배경</td><td><span class="tag nb">Nano Banana 2</span></td><td class="num">20</td></tr>
+            <tr><td>썰매, 스노볼, 선물</td><td>2×2 격자 1장 (남는 1칸은 예비)</td><td><span class="tag nb">Nano Banana 2</span></td><td class="num">20</td></tr>
+            <tr><td>카드 그림</td><td><span class="grid-demo"><i></i><i></i><i></i><i></i></span>4×4 격자 1장, 16개 중 8개 선택</td><td><span class="tag nb">Nano Banana 2</span></td><td class="num">30</td></tr>
+            <tr><td>카드 배경 종이</td><td>3×2 격자 1장, 4K</td><td><span class="tag nb">Nano Banana 2</span></td><td class="num">30</td></tr>
+            <tr><td>실링</td><td>4×4 격자 1장, 16개 중 6개 선택</td><td><span class="tag nb">Nano Banana 2</span></td><td class="num">20</td></tr>
+        </tbody>
+        <tfoot>
+            <tr><td colspan="3">합계 (7장, 한 번에 성공 시)</td><td class="num">180</td></tr>
+            <tr><td colspan="3">여유분 포함 예상 (절반쯤 다시 뽑는 경우)</td><td class="num">약 280</td></tr>
+        </tfoot>
+    </table>
+    <p class="note">출시 게임처럼 저작권 안전성이 특히 중요한 그림은 <span class="tag ff">Firefly 자체 모델</span>로 만듭니다. 이번 이벤트 페이지는 품질을 우선해 Nano Banana를 기본으로 하되, 생성 전에 항목과 크레딧을 보여 드리고 승인받은 뒤 만듭니다.</p>
+</main>
+</body>
+</html>
