@@ -61,7 +61,7 @@
 
     // Wind in px/s: calm = a light breeze; storm = gusts from a random side that swing back and forth.
     function windAt(t) {
-        if (t >= blizzardUntil) return 10;
+        if (t >= blizzardUntil) return 9 * Math.sin(t / 11000);
         var s = (t - stormSeed) / 1000;
         return stormDir * (45 + 35 * Math.sin(s * 0.9)) + Math.sin(s * 2.3) * 40;
     }
@@ -88,7 +88,8 @@
             f.sway += f.swaySpeed * dt;
             f.y += f.vy * dt * (storm ? 1.8 : 1);
             f.x += (Math.sin(f.sway) * (storm ? 26 : 14) + wind * (0.7 + f.r * 0.08)) * dt;
-            if (f.y > H + 20 || f.x > W + 40 || f.x < -40) {
+            var gone = f.y > H + 20 || (wind >= 0 && f.x > W + 40) || (wind < 0 && f.x < -40) || f.x < -W || f.x > W * 2;
+            if (gone) {
                 if (list.length > want) { list.splice(i, 1); continue; }
                 // Come back in from upwind: along the windward edge, or from the top shifted against the wind,
                 // so every corner of the screen gets snow.
@@ -373,17 +374,7 @@
         globeEl.classList.add("is-behind");
     }
 
-    // Santa's greeting: "Merry Christmas" in the visitor's country's language + a warm line, in script lettering.
-    var GREETINGS = {
-        KR: "메리 크리스마스!", JP: "メリークリスマス!", CN: "圣诞快乐!", TW: "聖誕快樂!", HK: "聖誕快樂!",
-        US: "Merry Christmas!", GB: "Merry Christmas!", CA: "Merry Christmas!", AU: "Merry Christmas!", NZ: "Merry Christmas!", IE: "Merry Christmas!",
-        DE: "Frohe Weihnachten!", AT: "Frohe Weihnachten!", CH: "Frohe Weihnachten!", FR: "Joyeux Noël !", BE: "Joyeux Noël !",
-        ES: "¡Feliz Navidad!", MX: "¡Feliz Navidad!", AR: "¡Feliz Navidad!", CL: "¡Feliz Navidad!", CO: "¡Feliz Navidad!", PE: "¡Feliz Navidad!",
-        BR: "Feliz Natal!", PT: "Feliz Natal!", IT: "Buon Natale!", NL: "Vrolijk kerstfeest!", PL: "Wesołych Świąt!",
-        SE: "God jul!", NO: "God jul!", DK: "Glædelig jul!", FI: "Hyvää joulua!", RU: "С Рождеством!", UA: "З Різдвом!",
-        PH: "Maligayang Pasko!", VN: "Giáng sinh vui vẻ!", TH: "สุขสันต์วันคริสต์มาส!", ID: "Selamat Natal!", IN: "Merry Christmas!",
-        TR: "Mutlu Noeller!", GR: "Καλά Χριστούγεννα!", CZ: "Veselé Vánoce!", HU: "Boldog karácsonyt!", RO: "Crăciun fericit!"
-    };
+    // Santa's greeting: "Merry Christmas" in the visitor's language, in script lettering.
     var sayEl = null;
     function sayStep(s, t) {
         if (!flight.said && s.p >= TUNING.santaSayAt) {
@@ -405,10 +396,8 @@
             sayEl.innerHTML = '<b></b><span></span>';
             el.sky.append(sayEl);
         }
-        var region = WishI18n.region ? WishI18n.region() : "";
-        var lines = WishI18n.t("santaLines");
-        sayEl.querySelector("b").textContent = GREETINGS[region] || WishI18n.t("santaGreeting");
-        sayEl.querySelector("span").textContent = Array.isArray(lines) ? lines[Math.floor(Math.random() * lines.length)] : "";
+        sayEl.querySelector("b").textContent = WishI18n.t("santaGreeting");
+        sayEl.querySelector("span").textContent = "";
         sayEl.classList.add("is-on");
     }
     function sayHide() { if (sayEl) sayEl.classList.remove("is-on"); }

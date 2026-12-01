@@ -647,7 +647,11 @@ html:not(.art-known) .wish-globe { visibility: hidden; }
     background: repeating-conic-gradient(from 0deg, rgba(255, 214, 140, .16) 0 6deg, transparent 6deg 18deg);
     -webkit-mask: radial-gradient(circle, #000 0, transparent 45%); mask: radial-gradient(circle, #000 0, transparent 45%);
     opacity: 0; transition: opacity .8s;
-    animation: spin 40s linear infinite;
+    animation: rays-spin 40s linear infinite;
+}
+@keyframes rays-spin {   /* keeps the centring (translate) while it turns */
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
 }
 .greveal.is-shown .greveal-rays { opacity: 1; }
 .greveal-stage { --fx: 0px; --fy: 200px; }
