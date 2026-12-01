@@ -144,6 +144,7 @@
             lang: WishI18n.lang
         }).then(function (wish) {
             track("wish_sent", { wish_region: WishI18n.region(), wish_lang: WishI18n.lang, art: draft.art });
+            if (!known.some(function (k) { return k.id === wish.id; })) known.unshift(wish);
             flyToTree(function () {
                 WishScene.addWish(wish);
                 toast(t("sent"));
@@ -246,7 +247,7 @@
 
     function bars(list, rows, unit) {
         list.className = "stats-list stats-bars";
-        if (!rows.length) { empty(list, t("statsEmpty")); return; }
+        if (!rows.length) { empty(list, t("statsNone")); return; }
         var max = Math.max.apply(null, rows.map(function (r) { return r.n; })) || 1;
         rows.forEach(function (r) {
             var li = document.createElement("li");
@@ -357,7 +358,7 @@
             return true;
         }).sort(function (a, b) { return (b.likes || 0) - (a.likes || 0); });
         list.className = "stats-list stats-liked";
-        if (!shown.length) { empty(list, top.length ? t("statsNoMatch") : t("statsNoLikes")); return; }
+        if (!shown.length) { empty(list, top.length ? t("statsNoMatch") : t("statsNone")); return; }
         shown.slice(0, 20).forEach(function (w, i) {
             var li = document.createElement("li");
             var btn = document.createElement("button");
@@ -413,46 +414,49 @@
         }).catch(function () { toast(t("errNetwork")); });
     }
 
-    // ---------- the card heap: four cards fan out; one may be a gold mystery card (an ad) ----------
-    var SPREAD = { cards: 4, adChance: 0.35 };   // adChance: chance that one of the four is an ad card (never more than one)
+    // ---------- the card heap: four cards fly out face down, then turn over ----------
+    // Uses the wishes this page already has (no waiting for the server). Empty places get a
+    // "hang the first wish" card; with adChance one place is a gold mystery card (never more than one).
+    var SPREAD = { cards: 4, adChance: 0.35 };
+    var known = [];          // wishes this page knows: the recent list + every new one that arrives
 
-    // Half from the newest 60 wishes, half from anywhere in the past (random), no repeats, shuffled.
     function pickWishes(n) {
-        var seen = {}, got = [];
-        function add(w) { if (w && allowed(w) && !seen[w.id] && got.length < n) { seen[w.id] = true; got.push(w); } }
-        return api.recent(60).catch(function () { return []; }).then(function (list) {
-            list = list.slice();
-            for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = list[i]; list[i] = list[j]; list[j] = x; }
-            list.slice(0, Math.ceil(n / 2)).forEach(add);
-            var tries = 0;
-            function more() {
-                if (got.length >= n || tries >= n * 2) return got;
-                tries++;
-                return api.random().then(function (w) { add(w); return more(); }).catch(function () { return got; });
-            }
-            return Promise.resolve(more()).then(function () {
-                list.forEach(add);                               // fill up from the newest if the past ran dry
-                return got.sort(function () { return Math.random() - 0.5; });
-            });
-        });
+        var list = known.filter(allowed).slice();
+        for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = list[i]; list[i] = list[j]; list[j] = x; }
+        return list.slice(0, n);
     }
 
     function openHeap() {
         track("heap_spread");
         var heap = $("wishHeap"), hr = heap ? heap.getBoundingClientRect() : null;
         var from = hr ? { x: hr.left + hr.width / 2, y: hr.top + hr.height * 0.4 } : { x: innerWidth / 2, y: innerHeight };
-        var adsReady = window.UllimAds ? UllimAds.load() : Promise.resolve([]);
-        Promise.all([pickWishes(SPREAD.cards), adsReady]).then(function (r) {
-            var wishes = r[0], ads = r[1];
-            var items = wishes.map(function (w) { return { wish: w }; });
-            if (ads.length && Math.random() < SPREAD.adChance) {
-                var at = Math.floor(Math.random() * Math.min(SPREAD.cards, items.length + 1));
-                if (items.length >= SPREAD.cards) items[at] = { ad: true };
-                else items.splice(at, 0, { ad: true });
-            }
-            if (!items.length) { toast(t("emptyTree")); return; }
-            showSpread(items, from);
-        });
+        var items = pickWishes(SPREAD.cards).map(function (w) { return { wish: w }; });
+        while (items.length < SPREAD.cards) items.push({ blank: true });
+        var hasAds = window.UllimAds && UllimAds.ready && UllimAds.ready();
+        if (hasAds && Math.random() < SPREAD.adChance) {
+            // Prefer an empty place for the ad; otherwise replace a random card.
+            var blanks = items.map(function (it, k) { return it.blank ? k : -1; }).filter(function (k) { return k >= 0; });
+            var at = blanks.length ? blanks[Math.floor(Math.random() * blanks.length)] : Math.floor(Math.random() * items.length);
+            items[at] = { ad: true };
+        }
+        showSpread(items, from);
+    }
+
+    function cardFace(it) {
+        var face = document.createElement("span");
+        face.className = "hs-front";
+        if (it.ad) {
+            face.innerHTML = '<span class="wad-face"><span class="wad-star" aria-hidden="true">\u2726</span><span class="wad-title"></span><span class="wad-hint"></span></span>';
+            face.querySelector(".wad-title").textContent = t("adCardTitle");
+            face.querySelector(".wad-hint").textContent = t("adCardHint");
+        } else if (it.blank) {
+            face.innerHTML = '<span class="hs-blank"><span class="hs-blank-icon" aria-hidden="true">\u270E</span><span class="hs-blank-title"></span><span class="hs-blank-hint"></span></span>';
+            face.querySelector(".hs-blank-title").textContent = t("spreadBlank");
+            face.querySelector(".hs-blank-hint").textContent = t("spreadBlankHint");
+        } else {
+            face.append(WishCard.build(it.wish, "tag"));
+        }
+        return face;
     }
 
     function showSpread(items, from) {
@@ -483,39 +487,41 @@
         items.forEach(function (it, i) {
             var b = document.createElement("button");
             b.type = "button";
-            b.className = "hspread-card" + (it.ad ? " is-ad" : "");
-            if (it.ad) {
-                b.setAttribute("aria-label", t("adCardAria"));
-                b.innerHTML = '<span class="wad-face"><span class="wad-star" aria-hidden="true">\u2726</span><span class="wad-title"></span><span class="wad-hint"></span></span>';
-                b.querySelector(".wad-title").textContent = t("adCardTitle");
-                b.querySelector(".wad-hint").textContent = t("adCardHint");
-                track("adcard_shown");
-            } else {
-                b.setAttribute("aria-label", t("wishAria", { text: it.wish.text.slice(0, 60) }));
-                b.append(WishCard.build(it.wish, "tag"));
-            }
+            b.className = "hspread-card" + (it.ad ? " is-ad" : "") + (it.blank ? " is-blank" : "");
+            b.setAttribute("aria-label", it.ad ? t("adCardAria") : it.blank ? t("spreadBlank") : t("wishAria", { text: it.wish.text.slice(0, 60) }));
+            var inner = document.createElement("span");
+            inner.className = "hs-inner";
+            var back = document.createElement("span");
+            back.className = "hs-back";
+            back.innerHTML = '<span aria-hidden="true">\u2726</span>';
+            inner.append(back, cardFace(it));
+            b.append(inner);
             b.style.setProperty("--i", String(i));
             b.style.setProperty("--rot", ((Math.random() - 0.5) * 8).toFixed(1) + "deg");
             grid.append(b);
+            if (it.ad) track("adcard_shown");
             b.addEventListener("click", function () {
                 var r = b.getBoundingClientRect();
                 var at = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
                 shut();
-                if (it.ad) {
-                    UllimAds.load().then(function (ads) { if (ads.length) revealAd(UllimAds.pick(ads, lastAd), at, "heap_spread"); });
-                } else {
-                    openReader(it.wish, "fromHeap");
-                }
+                if (it.ad) UllimAds.load().then(function (ads) { if (ads.length) revealAd(UllimAds.pick(ads, lastAd), at, "heap_spread"); });
+                else if (it.blank) openCompose();
+                else openReader(it.wish, "fromHeap");
             });
         });
 
-        // Fly out of the heap: each card starts at the heap and lands in its slot.
+        // Fly out of the heap (face down), then turn over one after another.
         Array.prototype.forEach.call(grid.children, function (c) {
             var r = c.getBoundingClientRect();
             c.style.setProperty("--fx", (from.x - (r.left + r.width / 2)).toFixed(0) + "px");
             c.style.setProperty("--fy", (from.y - (r.top + r.height / 2)).toFixed(0) + "px");
         });
-        requestAnimationFrame(function () { box.classList.add("is-on"); });
+        void box.offsetWidth;
+        box.classList.add("is-on");
+        var flipAt = WishScene.reduceMotion ? 0 : 520;
+        Array.prototype.forEach.call(grid.children, function (c, i) {
+            setTimeout(function () { c.classList.add("is-open"); }, flipAt + i * 130);
+        });
 
         function shut() {
             box.classList.remove("is-on");
@@ -524,7 +530,7 @@
         }
         function onKey(e) { if (e.key === "Escape") shut(); }
         close.addEventListener("click", shut);
-        again.addEventListener("click", function () { shut(); setTimeout(openHeap, 250); });
+        again.addEventListener("click", function () { shut(); setTimeout(openHeap, 200); });
         box.addEventListener("click", function (e) { if (e.target === box || e.target === grid) shut(); });
         document.addEventListener("keydown", onKey);
         setTimeout(function () { var first = grid.querySelector("button"); if (first) first.focus({ preventScroll: true }); }, 400);
@@ -734,6 +740,7 @@
 
         api.recent(RECENT).then(function (list) {
             total = list.total || list.length;
+            known = list.slice();
             WishArt.ready(function () { WishScene.setPool(list.filter(allowed)); WishScene.setTotal(total); });
         }).catch(function () {});
 
@@ -742,6 +749,7 @@
             onPresence: function (n) { online = n; renderPresence(); },
             onWish: function (wish) {
                 if (!allowed(wish)) return;
+                if (!known.some(function (k) { return k.id === wish.id; })) known.unshift(wish);
                 total++;
                 WishScene.setTotal(total);
                 var wait = holdUntil - Date.now();
@@ -749,6 +757,7 @@
                 else WishScene.addWish(wish);
             },
             onHide: function (id) {
+                known = known.filter(function (k) { return k.id !== id; });
                 total = Math.max(0, total - 1);
                 WishScene.setTotal(total);
                 WishScene.removeWish(id);

@@ -14,7 +14,7 @@
     "use strict";
 
     var URL = "/ads/ads.json";
-    var cache = null;
+    var cache = null, loadedCount = 0;
 
     function load() {
         if (!cache) {
@@ -22,9 +22,11 @@
                 .then(function (r) { return r.ok ? r.json() : { ads: [] }; })
                 .catch(function () { return { ads: [] }; })
                 .then(function (d) {
-                    return (d.ads || []).filter(function (a) {
+                    var list = (d.ads || []).filter(function (a) {
                         return a && a.active !== false && /^[a-z0-9-]{1,40}$/i.test(a.id || "") && a.title && a.image && a.link;
                     });
+                    loadedCount = list.length;
+                    return list;
                 });
         }
         return cache;
@@ -106,5 +108,6 @@
         return root;
     }
 
-    window.UllimAds = { load: load, pick: pick, card: card };
+    window.UllimAds = { load: load, pick: pick, card: card, ready: function () { return loadedCount > 0; } };
+    load();     // fetch the list early so a card can be shown the moment it is needed
 })();
