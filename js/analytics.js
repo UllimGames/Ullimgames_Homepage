@@ -52,7 +52,7 @@
     } catch (e) {}
     var COUNT = !ME && (!LOCAL || /[?&]count=1\b/.test(location.search));
     var COUNTED = ["wish_sent", "wish_open_random", "wish_report", "gift_open", "santa_click", "gift_drop",
-        "broom_sweep", "globe_click", "music_play", "snowglobe_shake", "tree_stats", "wish_like", "adcard_shown", "heap_spread", "calm_view"];
+        "broom_sweep", "globe_click", "music_play", "snowglobe_shake", "tree_stats", "wish_like", "adcard_shown", "heap_spread", "calm_view", "wish_share", "site_share"];
 
     function day() {
         try { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date()); }
@@ -86,7 +86,12 @@
         params = params || {};
         if (/^[a-z_]{1,40}$/.test(name) && COUNTED.indexOf(name) >= 0) bump("events/" + day() + "/" + name);
         var adId = /^[a-z0-9-]{1,40}$/i.test(params.promotion_id || "") ? params.promotion_id : "";
-        if (adId && name === "view_promotion") bump("ads/" + adId + "/" + day() + "/views");
+        if (adId && name === "view_promotion") {
+            bump("ads/" + adId + "/" + day() + "/views");
+            var seenKey = "ullim-ad-seen-" + adId, first = false;
+            try { first = !localStorage.getItem(seenKey); if (first) localStorage.setItem(seenKey, "1"); } catch (e) {}
+            if (first) bump("ads/" + adId + "/" + day() + "/people");   // each browser once per ad
+        }
         if (adId && name === "select_promotion") bump("ads/" + adId + "/" + day() + "/clicks");
         if (LOCAL || ME) { if (window.console) console.debug("[analytics]", name, params); return; }
         gtag("event", name, params);

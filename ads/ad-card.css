@@ -22,6 +22,8 @@
 .uad-company { margin: 0 0 2px; font-size: 12px; font-weight: 600; color: #8a6a2c; letter-spacing: .02em; }
 .uad-title { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.25; color: #2a2216; }
 .uad-text { margin: 6px 0 0; font-size: 13.5px; line-height: 1.5; color: #574a36; word-break: keep-all; }
+.uad-stats { margin: 10px 0 0; font-size: 12px; font-weight: 600; color: #8a6a2c; }
+.uad-stats::before { content: "\2726  "; color: #c9983c; }
 .uad-link {
     display: flex; align-items: center; gap: 10px;
     margin-top: 14px; padding: 8px 12px 8px 8px;

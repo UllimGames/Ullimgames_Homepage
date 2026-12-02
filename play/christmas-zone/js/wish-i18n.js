@@ -12,6 +12,15 @@
 
     var T = {
         ko: {
+            share: "공유",
+            shareWish: "이 소원 공유하기",
+            shareSiteAria: "크리스마스 소원 트리 공유하기",
+            shareText: "전 세계 사람들과 크리스마스 소원을 나눠요 🎄",
+            shareWishText: "크리스마스 소원 트리에 걸린 소원이에요 🎄",
+            copied: "링크를 복사했어요. 원하는 곳에 붙여 넣으세요!",
+            copyPrompt: "이 링크를 복사하세요",
+            sharedWish: "공유된 소원",
+            sharedGone: "이 소원은 지금 볼 수 없어요.",
             calmAria: "화면 정리: 버튼과 글자를 모두 숨기고 풍경만 보기",
             pageTitle: "크리스마스 소원 트리 | 울림게임즈",
             back: "플레이 공간",
@@ -121,6 +130,15 @@
             ]
         },
         en: {
+            share: "Share",
+            shareWish: "Share this wish",
+            shareSiteAria: "Share the Christmas Wish Tree",
+            shareText: "Make a Christmas wish with people around the world 🎄",
+            shareWishText: "A wish from the Christmas Wish Tree 🎄",
+            copied: "Link copied. Paste it anywhere!",
+            copyPrompt: "Copy this link",
+            sharedWish: "A shared wish",
+            sharedGone: "This wish can't be shown right now.",
             calmAria: "Calm view: hide all buttons and text",
             pageTitle: "Christmas Wish Tree | Ullim Games",
             back: "Play Zone",
@@ -231,6 +249,15 @@
             ]
         },
         ja: {
+            share: "共有",
+            shareWish: "この願いを共有",
+            shareSiteAria: "クリスマス願いごとツリーを共有",
+            shareText: "世界中の人とクリスマスの願いを分かち合おう 🎄",
+            shareWishText: "クリスマス願いごとツリーの願いです 🎄",
+            copied: "リンクをコピーしました！",
+            copyPrompt: "このリンクをコピーしてください",
+            sharedWish: "共有された願い",
+            sharedGone: "この願いは今は表示できません。",
             calmAria: "景色だけを見る（ボタンと文字を隠す）",
             santaGreeting: "メリークリスマス!",
             adCardTitle: "サンタのひみつカード",
@@ -310,6 +337,15 @@
             ]
         },
         zh: {
+            share: "分享",
+            shareWish: "分享这个心愿",
+            shareSiteAria: "分享圣诞心愿树",
+            shareText: "和世界各地的人一起许下圣诞心愿 🎄",
+            shareWishText: "来自圣诞心愿树的心愿 🎄",
+            copied: "链接已复制！",
+            copyPrompt: "请复制这个链接",
+            sharedWish: "分享的心愿",
+            sharedGone: "暂时无法显示这个心愿。",
             calmAria: "只看风景（隐藏按钮和文字）",
             santaGreeting: "圣诞快乐!",
             adCardTitle: "圣诞老人的秘密卡片",

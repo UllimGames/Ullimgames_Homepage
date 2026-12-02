@@ -204,6 +204,14 @@
                 });
             },
 
+            getWish: function (id) {
+                if (!/^[A-Za-z0-9_-]{6,40}$/.test(id || "")) return Promise.resolve(null);
+                return loadModeration().then(function () { return getJSON("wishes/" + id); }).then(function (v) {
+                    var w = toWish(id, v);
+                    return w && !hidden(id) ? w : null;
+                }).catch(function () { return null; });
+            },
+
             random: function () {
                 return loadModeration().then(function () {
                     return Promise.all([
@@ -459,6 +467,9 @@
     };
 
     // The local test server has no likes or stats: harmless stand-ins.
+    local.getWish = function (id) {
+        return local.recent(100).then(function (list) { return list.filter(function (w) { return w.id === id; })[0] || null; });
+    };
     local.likeState = function () { return Promise.resolve({ count: 0, mine: false }); };
     local.like = function (id, on) { return Promise.resolve(on ? 1 : 0); };
     // Local stats: counted from the local wishes (for filming with sample data).

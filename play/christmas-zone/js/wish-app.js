@@ -145,6 +145,7 @@
         }).then(function (wish) {
             track("wish_sent", { wish_region: WishI18n.region(), wish_lang: WishI18n.lang, art: draft.art });
             if (!known.some(function (k) { return k.id === wish.id; })) known.unshift(wish);
+            rememberMine(wish);
             flyToTree(function () {
                 WishScene.addWish(wish);
                 toast(t("sent"));
@@ -207,6 +208,35 @@
         $("reportSend").disabled = true;
         if (!reader.open) reader.showModal();
         showLikes(wish.id);
+    }
+
+    // ---------- sharing ----------
+    var SITE = location.origin + "/play/christmas-zone/";
+    function share(url, text, kind) {
+        track(kind);
+        var data = { title: t("pageTitle"), text: text, url: url };
+        if (navigator.share) {
+            navigator.share(data).catch(function () {});
+            return;
+        }
+        var copy = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(url) : Promise.reject();
+        copy.then(function () { toast(t("copied")); }).catch(function () { window.prompt(t("copyPrompt"), url); });
+    }
+    function shareWish() {
+        if (!reading) return;
+        share(SITE + "?wish=" + encodeURIComponent(reading.id), t("shareWishText"), "wish_share");
+    }
+    function shareSite() { share(SITE, t("shareText"), "site_share"); }
+
+    // A shared link (?wish=ID) opens that wish right away.
+    function openSharedWish() {
+        var m = /[?&]wish=([A-Za-z0-9_-]{6,40})/.exec(location.search);
+        if (!m || !api.getWish) return false;
+        api.getWish(m[1]).then(function (w) {
+            if (w && allowed(w)) openReader(w, "sharedWish");
+            else toast(t("sharedGone"));
+        });
+        return true;
     }
 
     // ---------- likes ----------
@@ -418,6 +448,17 @@
     // Uses the wishes this page already has (no waiting for the server). Empty places get a
     // "hang the first wish" card; with adChance one place is a gold mystery card (never more than one).
     var SPREAD = { cards: 4, adChance: 1 };     // adChance 1 = one of the four is always the gold ad card
+    var MINE_KEY = "ullim-my-wishes";           // wishes this visitor sent from this browser (newest first, max 20)
+
+    function myWishes() {
+        try { return (JSON.parse(localStorage.getItem(MINE_KEY) || "[]") || []).filter(function (w) { return w && w.id; }); }
+        catch (e) { return []; }
+    }
+    function rememberMine(wish) {
+        var list = myWishes().filter(function (w) { return w.id !== wish.id; });
+        list.unshift(wish);
+        try { localStorage.setItem(MINE_KEY, JSON.stringify(list.slice(0, 20))); } catch (e) {}
+    }
     var known = [];          // wishes this page knows: the recent list + every new one that arrives
 
     function pickWishes(n) {
@@ -430,13 +471,18 @@
         track("heap_spread");
         var heap = $("wishHeap"), hr = heap ? heap.getBoundingClientRect() : null;
         var from = hr ? { x: hr.left + hr.width / 2, y: hr.top + hr.height * 0.4 } : { x: innerWidth / 2, y: innerHeight };
-        var items = pickWishes(SPREAD.cards).map(function (w) { return { wish: w }; });
+        // If this visitor has written wishes, the first card is one of theirs (a random one if several).
+        var mine = myWishes().filter(allowed);
+        var first = mine.length ? mine[Math.floor(Math.random() * mine.length)] : null;
+        var others = pickWishes(SPREAD.cards + 1).filter(function (w) { return !first || w.id !== first.id; });
+        var items = (first ? [{ wish: first, mine: true }] : []).concat(others.map(function (w) { return { wish: w }; })).slice(0, SPREAD.cards);
         while (items.length < SPREAD.cards) items.push({ blank: true });
         var hasAds = window.UllimAds && UllimAds.ready && UllimAds.ready();
         if (hasAds && Math.random() < SPREAD.adChance) {
             // Prefer an empty place for the ad; otherwise replace a random card.
             var blanks = items.map(function (it, k) { return it.blank ? k : -1; }).filter(function (k) { return k >= 0; });
-            var at = blanks.length ? blanks[Math.floor(Math.random() * blanks.length)] : Math.floor(Math.random() * items.length);
+            var pool = items.map(function (it, k) { return it.mine ? -1 : k; }).filter(function (k) { return k >= 0; });
+            var at = blanks.length ? blanks[Math.floor(Math.random() * blanks.length)] : pool[Math.floor(Math.random() * pool.length)];
             items[at] = { ad: true };
         }
         showSpread(items, from);
@@ -584,7 +630,7 @@
         back.innerHTML = '<span class="greveal-star">✦</span>';
         var front = document.createElement("div");
         front.className = "greveal-front";
-        front.append(UllimAds.card(ad, { lang: WishI18n.lang, placement: slot || "santa_gift", track: true }));
+        front.append(UllimAds.card(ad, { lang: WishI18n.lang, placement: slot || "santa_gift", track: true, stats: true }));
         cardEl.append(back, front);
         stage.append(cardEl);
         var close = document.createElement("button");
@@ -679,6 +725,8 @@
 
         $("readClose").addEventListener("click", function () { reader.close(); });
         $("likeBtn").addEventListener("click", toggleLike);
+        $("shareWishBtn").addEventListener("click", shareWish);
+        $("shareSiteBtn").addEventListener("click", shareSite);
         // Gold snowflake: hide every control (calm view); the button itself stays to bring them back.
         $("calmBtn").addEventListener("click", function () {
             var on = !document.documentElement.classList.contains("is-calm");
@@ -729,10 +777,13 @@
         });
         bind();
         renderPresence();
-        // The write-a-wish card opens on its own shortly after arrival, so visitors can start right away.
-        setTimeout(function () {
-            if (!compose.open && !document.querySelector("dialog[open]")) openCompose();
-        }, 1200);
+        // A shared wish link opens that wish; otherwise the write-a-wish card opens on its own shortly after
+        // arrival, so visitors can start right away.
+        if (!openSharedWish()) {
+            setTimeout(function () {
+                if (!compose.open && !document.querySelector("dialog[open]")) openCompose();
+            }, 1200);
+        }
 
         WishScene.init({
             onOpenWish: function (wish) { openReader(wish, "fromSky"); },

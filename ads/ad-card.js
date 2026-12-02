@@ -4,9 +4,10 @@
  *
  *   UllimAds.load()                  → Promise<ad[]>   active ads only
  *   UllimAds.pick(ads, exceptId)     → one ad, chosen at random by weight
- *   UllimAds.card(ad, { lang, placement, track })
+ *   UllimAds.card(ad, { lang, placement, track, stats })
  *                                    → <article> element. With track: true it counts a view when called
  *                                      and a click when the link is pressed (Firebase + Google Analytics).
+ *                                      With stats: true a line shows how many people saw this ad so far.
  *
  * Needs /ads/ad-card.css on the page. Counting goes through window.ullimTrack (/js/analytics.js).
  */
@@ -105,7 +106,36 @@
             track("view_promotion", ad, opts.placement);
             link.addEventListener("click", function () { track("select_promotion", ad, opts.placement); });
         }
+        if (opts.stats) {
+            var line = el("p", "uad-stats");
+            body.insertBefore(line, link);
+            // Read a moment later so this view is already counted.
+            setTimeout(function () { fillStats(line, ad.id, lang); }, opts.track ? 900 : 0);
+        }
         return root;
+    }
+
+    var DB = (window.ULLIM_FIREBASE && window.ULLIM_FIREBASE.databaseURL) ||
+        "https://ullimgames-ee784-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+    // Sum of every day's counts for this ad (ads/<id>/<day>/{people, views}).
+    function fillStats(line, id, lang) {
+        fetch(DB.replace(/\/$/, "") + "/ads/" + encodeURIComponent(id) + ".json", { cache: "no-store" })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (days) {
+                var people = 0, views = 0;
+                Object.keys(days || {}).forEach(function (d) {
+                    people += (days[d] && days[d].people) || 0;
+                    views += (days[d] && days[d].views) || 0;
+                });
+                if (!views) { line.remove(); return; }
+                people = Math.max(1, people);
+                var loc = lang === "ko" ? "ko-KR" : lang;
+                line.textContent = lang === "ko"
+                    ? "지금까지 " + people.toLocaleString(loc) + "명이 이 광고를 봤어요 (총 " + views.toLocaleString(loc) + "회)"
+                    : people.toLocaleString(loc) + (people === 1 ? " person has" : " people have") + " seen this ad (" + views.toLocaleString(loc) + " views)";
+            })
+            .catch(function () { line.remove(); });
     }
 
     window.UllimAds = { load: load, pick: pick, card: card, ready: function () { return loadedCount > 0; } };

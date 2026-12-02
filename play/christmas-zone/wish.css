@@ -1104,6 +1104,13 @@ html:not(.art-known) .wish-globe { visibility: hidden; }
 }
 .wish-calm svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(255, 210, 120, .6)); }
 .wish-calm .eye-slash { opacity: 0; transition: opacity .2s; }
+.wish-sharebtn { left: calc(clamp(12px, 2vw, 24px) + 44px); }   /* share: right of the eye button */
+html.is-calm .wish-sharebtn { opacity: 0 !important; pointer-events: none; }
+@media (max-width: 520px) {
+    .wdialog--read .wdialog-actions { gap: 6px; }
+    .wdialog--read .wbtn { padding: 0 12px; white-space: nowrap; font-size: 14px; }
+}
+.wshare svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 html.is-calm .wish-calm .eye-slash { opacity: 1; }
 .wish-calm:hover { transform: rotate(30deg); }
 .wish-calm:focus-visible { outline: 2px solid rgba(233, 196, 106, .7); outline-offset: 3px; }
@@ -1117,7 +1124,7 @@ html.is-calm .wish-version, html.is-calm .wish-music, html.is-calm .wish-toast, 
 
 .wish-music {
     position: fixed; z-index: 20;
-    left: calc(clamp(12px, 2vw, 24px) + 44px); bottom: 12px;   /* right of the eye button */
+    left: calc(clamp(12px, 2vw, 24px) + 88px); bottom: 12px;   /* right of the eye and share buttons */
     display: flex; align-items: center; gap: 6px;
     color: #f0cf7e;   /* warm gold, like the market lights */
     text-shadow: 0 1px 8px rgba(5, 10, 24, .95), 0 0 12px rgba(233, 180, 80, .25);

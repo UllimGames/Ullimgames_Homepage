@@ -25,9 +25,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@700&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-    <link rel="stylesheet" href="/ads/ad-card.css?v=1">
-    <link rel="stylesheet" href="/play/christmas-zone/wish.css?v=46">
-    <script src="/js/analytics.js?v=5"></script>
+    <link rel="stylesheet" href="/ads/ad-card.css?v=2">
+    <link rel="stylesheet" href="/play/christmas-zone/wish.css?v=48">
+    <script src="/js/analytics.js?v=7"></script>
 </head>
 <body class="wish-page">
 
@@ -164,6 +164,9 @@
 <button class="wish-calm" id="calmBtn" type="button" aria-pressed="false" data-i18n-aria="calmAria">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 12S5.5 5 12 5s10.2 7 10.2 7-3.7 7-10.2 7S1.8 12 1.8 12z"/><circle cx="12" cy="12" r="3.3"/><path class="eye-slash" d="M4 20L20 4"/></svg>
 </button>
+<button class="wish-calm wish-sharebtn" id="shareSiteBtn" type="button" data-i18n-aria="shareSiteAria">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v7A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16"/></svg>
+</button>
 <div class="wish-music" id="wishMusic" hidden>
     <button class="wish-music-play" id="musicPlay" type="button" aria-pressed="false" aria-label="Play">
         <svg class="wish-music-disc" viewBox="0 0 40 40" aria-hidden="true">
@@ -265,6 +268,10 @@
                 <span id="likeCount">0</span>
                 <span class="sr-only" data-i18n="like">좋아요</span>
             </button>
+            <button class="wbtn wshare" type="button" id="shareWishBtn" data-i18n-aria="shareWish">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v7A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16"/></svg>
+                <span data-i18n="share">공유</span>
+            </button>
             <span class="wdialog-gap"></span>
             <button class="wbtn is-quiet" type="button" id="reportOpen">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>
@@ -318,23 +325,23 @@
 <p class="wish-toast" id="wishToast" role="status" aria-live="polite"></p>
 <p class="wish-version" id="wishVersion"></p>
 
-<script src="/play/christmas-zone/js/wish-version.js?v=46"></script>
-<script src="/play/christmas-zone/js/wish-i18n.js?v=46"></script>
-<script src="/play/christmas-zone/js/wish-art.js?v=46"></script>
-<script src="/play/christmas-zone/js/wish-translate.js?v=46"></script>
-<script src="/play/christmas-zone/js/wish-card.js?v=46"></script>
+<script src="/play/christmas-zone/js/wish-version.js?v=48"></script>
+<script src="/play/christmas-zone/js/wish-i18n.js?v=48"></script>
+<script src="/play/christmas-zone/js/wish-art.js?v=48"></script>
+<script src="/play/christmas-zone/js/wish-translate.js?v=48"></script>
+<script src="/play/christmas-zone/js/wish-card.js?v=48"></script>
 <!-- Firebase (live wishes): app + anonymous sign-in + Realtime Database -->
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js"></script>
 <script src="/js/firebase-config.js?v=1"></script>
-<script src="/ads/ad-card.js?v=2"></script>
-<script src="/play/christmas-zone/js/wish-backend.js?v=46"></script>
-<script src="/play/christmas-zone/js/wish-depth.js?v=46"></script>
-<script src="/play/christmas-zone/js/wish-street.js?v=46"></script>
-<script src="/play/christmas-zone/js/wish-globe.js?v=46"></script>
-<script src="/play/christmas-zone/js/wish-scene.js?v=46"></script>
-<script src="/play/christmas-zone/js/wish-app.js?v=46"></script>
-<script src="/play/christmas-zone/js/wish-music.js?v=46"></script>
+<script src="/ads/ad-card.js?v=3"></script>
+<script src="/play/christmas-zone/js/wish-backend.js?v=48"></script>
+<script src="/play/christmas-zone/js/wish-depth.js?v=48"></script>
+<script src="/play/christmas-zone/js/wish-street.js?v=48"></script>
+<script src="/play/christmas-zone/js/wish-globe.js?v=48"></script>
+<script src="/play/christmas-zone/js/wish-scene.js?v=48"></script>
+<script src="/play/christmas-zone/js/wish-app.js?v=48"></script>
+<script src="/play/christmas-zone/js/wish-music.js?v=48"></script>
 </body>
 </html>

@@ -218,7 +218,7 @@
         "play-christmas-zone": "크리스마스 존", "play-fruit-valley": "과일 계곡", "privacy": "개인정보처리방침", "terms": "이용약관" };
     var EVENT_NAMES = { wish_sent: "소원 보내기", wish_open_random: "아무 소원 보기", wish_report: "신고", santa_click: "산타 누르기",
         gift_drop: "선물 떨어짐", gift_open: "선물 열기", broom_sweep: "빗자루", globe_click: "지구본", music_play: "음악 재생",
-        snowglobe_shake: "스노우볼", tree_stats: "트리 통계판", wish_like: "좋아요", adcard_shown: "금색 광고 카드 등장", heap_spread: "카드 더미 펼치기", calm_view: "풍경만 보기(눈송이)" };
+        snowglobe_shake: "스노우볼", tree_stats: "트리 통계판", wish_like: "좋아요", adcard_shown: "금색 광고 카드 등장", heap_spread: "카드 더미 펼치기", calm_view: "풍경만 보기(눈 버튼)", wish_share: "소원 공유", site_share: "사이트 공유" };
     var COUNTRY = null;
     try { COUNTRY = new Intl.DisplayNames(["ko"], { type: "region" }); } catch (e) {}
 
@@ -349,13 +349,14 @@
         var rows = Object.keys(Object.assign({}, dash.adInfo, ads)).map(function (id) {
             var v = sum(list.map(function (d) { return (ads[id] && ads[id][d] && ads[id][d].views) || 0; }));
             var c = sum(list.map(function (d) { return (ads[id] && ads[id][d] && ads[id][d].clicks) || 0; }));
-            return { id: id, info: dash.adInfo[id], v: v, c: c };
+            var p = sum(list.map(function (d) { return (ads[id] && ads[id][d] && ads[id][d].people) || 0; }));
+            return { id: id, info: dash.adInfo[id], v: v, c: c, p: p };
         }).sort(function (a, b) { return b.v - a.v; });
         if (!rows.length) $("tbAds").innerHTML = '<p class="db-empty">아직 광고가 없습니다.</p>';
         else {
             var tb = document.createElement("table");
             tb.className = "db-table";
-            tb.innerHTML = "<thead><tr><th>광고</th><th>노출</th><th>클릭</th><th>클릭률</th></tr></thead>";
+            tb.innerHTML = "<thead><tr><th>광고</th><th>본 사람</th><th>노출</th><th>클릭</th><th>클릭률</th></tr></thead>";
             var body = document.createElement("tbody");
             rows.forEach(function (r) {
                 var tr = document.createElement("tr");
@@ -368,7 +369,7 @@
                 wrap.append(tx);
                 name.append(wrap);
                 tr.append(name);
-                [fmt(r.v), fmt(r.c), r.v ? (r.c / r.v * 100).toFixed(1) + "%" : "-"].forEach(function (t) {
+                [fmt(r.p), fmt(r.v), fmt(r.c), r.v ? (r.c / r.v * 100).toFixed(1) + "%" : "-"].forEach(function (t) {
                     var td = document.createElement("td"); td.textContent = t; tr.append(td);
                 });
                 body.append(tr);
