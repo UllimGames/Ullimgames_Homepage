@@ -41,7 +41,7 @@
         ground: { "bg-wide": [0.77, 0.96], "bg-tall": [0.72, 0.9] },   // band of the square where cards land
         walk:  { "bg-wide": { v: 0.86, h: 0.16 }, "bg-tall": { v: 0.8, h: 0.09 } },
         heapBits: [34, 64],     // paper scraps that make the heap's shape (grows with the total, up to the 2nd number)
-        heapSize: { "bg-wide": 2.4, "bg-tall": 1.8 },          // the heap is this much bigger than a card lying at the same spot
+        heapSize: { "bg-wide": 2.4, "bg-tall": 1.62 },          // the heap is this much bigger than a card lying at the same spot
         heapKeep: 200,          // swept wishes remembered for clicks
         groundMax: 24,          // more than this: the oldest card on the ground fades away
         autoSweepAt: 10,        // this many cards on the ground → the sweeper comes
@@ -69,10 +69,10 @@
         var v = window.WishDepth && WishDepth.view();
         if (v) return v;
         if (!WishArt.has("bg-wide") && !WishArt.has("bg-tall")) return null;
-        var pic = H > W && WishArt.has("bg-tall") ? "bg-tall" : "bg-wide";
+        var pic = WishArt.pickBg(W, H);
         var aspect = pic === "bg-tall" ? 1536 / 2752 : 2752 / 1536, screen = W / H, sx = 1, sy = 1;
         if (screen > aspect) sy = aspect / screen; else sx = screen / aspect;
-        return { sx: sx, sy: sy, ox: (1 - sx) / 2, oy: 1 - sy, pic: pic };
+        return { sx: sx, sy: sy, ox: (1 - sx) / 2, oy: (1 - sy) * 0.8, pic: pic };
     }
 
     function toScreen(v, u, pv, h) {

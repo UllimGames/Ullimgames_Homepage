@@ -65,11 +65,7 @@
 
     // Wind in px/s: calm = a light breeze; storm = gusts from a random side that swing back and forth.
     function windAt(t) {
-        if (t >= blizzardUntil) return 9 * Math.sin(t / 11000);
-        var s = (t - stormSeed) / 1000;
-        // A steady slant from one side with only a slow, small sway, so the storm falls naturally from the start
-        // (strong gusts made it rush sideways, stop, then rush again).
-        return stormDir * (22 + 6 * Math.sin(s * 0.5));
+        return 9 * Math.sin(t / 11000);   // a soft, slow breeze; the snow globe only adds flakes, never gusts
     }
 
     function flake(layer, top) {
@@ -92,14 +88,14 @@
         for (var i = list.length - 1; i >= 0; i--) {
             var f = list[i];
             f.sway += f.swaySpeed * dt;
-            f.y += f.vy * dt * (storm ? 1.8 : 1);
-            f.x += (Math.sin(f.sway) * (storm ? 26 : 14) + wind * (0.7 + f.r * 0.08)) * dt;
+            f.y += f.vy * dt * (storm ? 1.15 : 1);
+            f.x += (Math.sin(f.sway) * 14 + wind * (0.7 + f.r * 0.08)) * dt;
             var gone = f.y > H + 20 || (wind >= 0 && f.x > W + 40) || (wind < 0 && f.x < -40) || f.x < -W || f.x > W * 2;
             if (gone) {
                 if (list.length > want) { list.splice(i, 1); continue; }
                 // Come back in from upwind: along the windward edge, or from the top shifted against the wind,
                 // so every corner of the screen gets snow.
-                if (storm && Math.random() < 0.45) {
+                if (Math.abs(wind) > 20 && Math.random() < 0.45) {
                     f.x = wind > 0 ? -30 : W + 30;
                     f.y = Math.random() * H;
                 } else {
@@ -641,10 +637,10 @@
     // Same fit as the CSS background (cover, bottom aligned) when the 2.5D layer is not running.
     function coverView() {
         if (!WishArt.has("bg-wide") && !WishArt.has("bg-tall")) return null;
-        var pic = H > W && WishArt.has("bg-tall") ? "bg-tall" : "bg-wide";
+        var pic = WishArt.pickBg(W, H);
         var aspect = pic === "bg-tall" ? 1536 / 2752 : 2752 / 1536, screen = W / H, sx = 1, sy = 1;
         if (screen > aspect) sy = aspect / screen; else sx = screen / aspect;
-        return { sx: sx, sy: sy, ox: (1 - sx) / 2, oy: 1 - sy, pic: pic };
+        return { sx: sx, sy: sy, ox: (1 - sx) / 2, oy: (1 - sy) * 0.8, pic: pic };
     }
 
     function placeTree() {

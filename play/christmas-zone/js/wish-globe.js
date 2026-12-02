@@ -360,10 +360,10 @@
         W = sky.clientWidth; H = sky.clientHeight;
         var v = window.WishDepth && WishDepth.view();
         if (!v) {
-            var pic = H > W ? "bg-tall" : "bg-wide";
+            var pic = WishArt.pickBg(W, H);
             var aspect = pic === "bg-tall" ? 1536 / 2752 : 2752 / 1536, screen = W / H, sx = 1, sy = 1;
             if (screen > aspect) sy = aspect / screen; else sx = screen / aspect;
-            v = { sx: sx, sy: sy, ox: (1 - sx) / 2, oy: 1 - sy, pic: pic };
+            v = { sx: sx, sy: sy, ox: (1 - sx) / 2, oy: (1 - sy) * 0.8, pic: pic };
         }
         var spot = TUNING.spot[v.pic] || TUNING.spot["bg-wide"];
         var d = spot.d / v.sy * H;
@@ -371,6 +371,13 @@
         var gx = (spot.u - v.ox) / v.sx * W, gy = (spot.v - v.oy) / v.sy * H;
         gx = Math.max(R * 1.3, Math.min(W - R * 1.3, gx));          // keep it whole on narrow screens
         gy = Math.max(R * 1.3 + 50, gy);                             // and below the top bar
+        // On narrower screens the title block reaches the globe's spot: drop the globe just below it.
+        var intro = document.querySelector(".wish-intro");
+        if (intro) {
+            var ir = intro.getBoundingClientRect(), sr = sky.getBoundingClientRect();
+            var textRight = ir.left - sr.left + Math.min(ir.width, 520), textBottom = ir.bottom - sr.top;
+            if (gx - R < textRight && gy - R < textBottom) gy = textBottom + R * 1.1;
+        }
         var key = [gx, gy, d].map(Math.round).join(",");
         if (key === placeKey) return;
         placeKey = key;

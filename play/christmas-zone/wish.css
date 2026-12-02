@@ -69,9 +69,9 @@ button { font: inherit; color: inherit; }
 .has-bg .scene-bg {
     background-image: var(--bg-wide);
     background-size: cover;
-    background-position: center bottom;
+    background-position: center 80%;   /* same framing as the 2.5D layer (WishDepth: offY = (1 - sy) * 0.8) */
 }
-@media (orientation: portrait) {
+@media (max-aspect-ratio: 3 / 4) {   /* same rule as WishArt.pickBg: tall painting only on phone-shaped screens */
     .has-bg .scene-bg { background-image: var(--bg-tall); }
 }
 
@@ -803,6 +803,7 @@ html:not(.art-known) .wish-globe { visibility: hidden; }
     border-radius: 6px;
     background: rgba(255, 250, 238, .92);
     box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
+    min-height: 0; overflow: hidden;   /* the gap under the note always stays */
 }
 .wcard-text {
     margin: 0;
@@ -940,6 +941,7 @@ html:not(.art-known) .wish-globe { visibility: hidden; }
 
 /* ---------- header and page UI ---------- */
 .wish-header, .wish-main { position: relative; z-index: 20; }
+.wish-header { z-index: 25; }   /* its language list must open above the title and text below */
 
 .wish-header {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -1093,14 +1095,14 @@ html:not(.art-known) .wish-globe { visibility: hidden; }
 /* ---------- carol player (bottom left, no frame): record, speaker + volume, song title with a list ---------- */
 /* Calm view (gold snowflake): every control fades away, only the scene stays. The button stays, dimmed. */
 .wish-calm {
-    position: fixed; z-index: 21; left: clamp(12px, 2vw, 24px); bottom: 12px;
-    width: 40px; height: 40px; border-radius: 50%; padding: 0; border: 0; cursor: pointer;
+    position: fixed; z-index: 21; left: clamp(12px, 2vw, 24px); bottom: 14px;
+    width: 36px; height: 36px; border-radius: 50%; padding: 0; border: 0; cursor: pointer;   /* same size as the record */
     display: grid; place-items: center;
     background: rgba(24, 16, 4, .5); color: #f0cf7e;
     box-shadow: 0 0 0 1.5px rgba(240, 207, 126, .85), 0 0 12px rgba(240, 190, 90, .3);
     transition: opacity .4s, transform .2s;
 }
-.wish-calm svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(255, 210, 120, .6)); }
+.wish-calm svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(255, 210, 120, .6)); }
 .wish-calm .eye-slash { opacity: 0; transition: opacity .2s; }
 html.is-calm .wish-calm .eye-slash { opacity: 1; }
 .wish-calm:hover { transform: rotate(30deg); }
@@ -1115,7 +1117,7 @@ html.is-calm .wish-version, html.is-calm .wish-music, html.is-calm .wish-toast, 
 
 .wish-music {
     position: fixed; z-index: 20;
-    left: calc(clamp(12px, 2vw, 24px) + 48px); bottom: 12px;   /* right of the eye button */
+    left: calc(clamp(12px, 2vw, 24px) + 44px); bottom: 12px;   /* right of the eye button */
     display: flex; align-items: center; gap: 6px;
     color: #f0cf7e;   /* warm gold, like the market lights */
     text-shadow: 0 1px 8px rgba(5, 10, 24, .95), 0 0 12px rgba(233, 180, 80, .25);
@@ -1286,49 +1288,88 @@ html.is-calm .wish-version, html.is-calm .wish-music, html.is-calm .wish-toast, 
 @keyframes like-pop { 40% { transform: scale(1.35); } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* tree stats board */
-.wdialog--stats { width: min(94vw, 560px); }
-.stats-total { margin: -8px 0 16px; font-size: 15px; font-weight: 700; color: #6b4d1d; }
-.stats-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #efe5d3; }
-.stats-tabs button {
-    flex: 1; min-height: 38px; padding: 0 10px; border: 0; border-radius: 999px;
-    background: none; font: 700 13.5px var(--ui); color: #6b5d4b; cursor: pointer; white-space: nowrap;
+/* tree stats board: a Christmas card look (red ribbon on top, gold details) */
+.wdialog--stats {
+    position: relative; width: min(94vw, 560px); overflow-x: hidden;
+    padding-top: 34px;
+    background:
+        radial-gradient(120% 60% at 50% 0%, rgba(233, 196, 106, .16), transparent 60%),
+        linear-gradient(180deg, #fbf6ec, #f3ead9);
 }
-.stats-tabs button[aria-selected="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(60, 40, 10, .18); }
-.stats-tools { display: grid; gap: 8px; margin: 12px 0 4px; }
+.wdialog--stats::before {   /* ribbon */
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px;
+    background: linear-gradient(90deg, #7d1422, #b02a38 50%, #7d1422);
+    box-shadow: 0 2px 0 #e9c46a, 0 4px 10px rgba(80, 20, 20, .25);
+}
+.wdialog--stats .wdialog-title { margin-bottom: 6px; text-align: center; }
+.wdialog--stats .wdialog-title::before, .wdialog--stats .wdialog-title::after { content: "\2726"; margin: 0 10px; font-size: .7em; color: #c9983c; vertical-align: .15em; }
+.stats-total {
+    margin: 0 auto 16px; width: fit-content; max-width: 100%;
+    padding: 6px 14px; border-radius: 999px;
+    border: 1px solid rgba(201, 152, 60, .45); background: rgba(255, 255, 255, .55);
+    font-size: 14px; font-weight: 700; color: #6b4d1d; text-align: center;
+}
+.stats-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #ecdfc8; box-shadow: inset 0 1px 3px rgba(80, 50, 10, .15); }
+.stats-tabs button {
+    flex: 1 1 0; min-width: 0; min-height: 38px; padding: 0 6px; border: 0; border-radius: 10px;
+    background: none; font: 700 13px var(--ui); color: #6b5d4b; cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.stats-tabs button[aria-selected="true"] { background: linear-gradient(180deg, #b02a38, #8a1a28); color: #fff3d6; box-shadow: 0 2px 6px rgba(120, 20, 30, .35); }
+.stats-tools { display: grid; gap: 8px; min-width: 0; margin: 12px 0 4px; }
 .stats-tools:empty { display: none; }
-.stats-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.stats-chips { display: flex; gap: 6px; min-width: 0; max-width: 100%; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
 .stats-chips button {
     flex: none; display: inline-flex; align-items: center; gap: 5px;
     min-height: 32px; padding: 0 12px; border: 1px solid #ddd2bf; border-radius: 999px;
-    background: #fff; font: 600 13px var(--ui); color: #5d554b; cursor: pointer; white-space: nowrap;
+    background: #fffdf8; font: 600 13px var(--ui); color: #5d554b; cursor: pointer; white-space: nowrap;
 }
 .stats-chips button[aria-pressed="true"] { background: #3a2a22; border-color: #3a2a22; color: #fff3d6; }
 .stats-chips img { width: 18px; height: 13.5px; border-radius: 2px; }
-.stats-list { list-style: none; margin: 12px 0 0; padding: 0 2px 0 0; display: grid; gap: 7px; max-height: min(46vh, 380px); overflow-y: auto; }
-.stats-bars li { display: grid; grid-template-columns: minmax(110px, 38%) 1fr auto; gap: 10px; align-items: center; font-size: 14px; }
+.stats-list {
+    list-style: none; margin: 12px 0 0; padding: 0 2px 0 0; display: grid; gap: 8px;
+    min-height: 180px; max-height: min(46vh, 380px); overflow-y: auto; overflow-x: hidden; border-radius: 12px;
+    counter-reset: rank; align-content: start;
+}
+.stats-bars li {
+    counter-increment: rank;
+    display: grid; grid-template-columns: 26px minmax(0, 38%) minmax(0, 1fr) auto; gap: 10px; align-items: center;
+    padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, .6); font-size: 14px;
+}
+.stats-bars li::before {   /* rank badge: gold, silver, bronze, then plain */
+    content: counter(rank); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+    font: 700 12px var(--ui); color: #6b5d4b; background: #efe5d3;
+}
+.stats-bars li:nth-child(1)::before { background: linear-gradient(135deg, #f6dc8e, #c9983c); color: #4a3208; }
+.stats-bars li:nth-child(2)::before { background: linear-gradient(135deg, #eceff3, #aab3bf); color: #3a3f47; }
+.stats-bars li:nth-child(3)::before { background: linear-gradient(135deg, #f0c9a2, #b9763f); color: #4a2a10; }
 .stats-name { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .stats-name img { width: 20px; height: 15px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12); flex: none; }
-.stats-track { height: 10px; }
-.stats-fill { display: block; height: 100%; border-radius: 0 5px 5px 0; background: linear-gradient(90deg, #c7333e, #e9c46a); }
-.stats-val { font-variant-numeric: tabular-nums; font-size: 13px; color: #5d554b; }
-.stats-list { min-height: 180px; border-radius: 12px; }
-.stats-empty {
-    display: grid; place-items: center; min-height: 170px;
+.stats-track { height: 10px; min-width: 0; border-radius: 6px; background: rgba(140, 110, 60, .14); overflow: hidden; }
+.stats-fill { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #b02a38, #e9c46a); }
+.stats-val { font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 700; color: #5d4a30; white-space: nowrap; }
+.stats-empty, .stats-bars li.stats-empty {
+    display: grid; place-items: center; min-height: 170px; grid-template-columns: 1fr;
     border: 1px dashed #d9cdb8; border-radius: 12px; background: rgba(255, 255, 255, .5);
     font-size: 14px; color: #8a7f71; text-align: center; padding: 0 16px;
 }
-.stats-bars li.stats-empty { grid-template-columns: 1fr; }   /* not the 3-column bar row */
+.stats-bars li.stats-empty::before { content: none; }
 .stats-liked button {
-    display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: center; width: 100%;
-    padding: 10px 12px; border: 1px solid #e4dbcc; border-radius: 12px; background: #fff;
+    display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%;
+    padding: 10px 12px; border: 1px solid #e4dbcc; border-left: 4px solid #b02a38; border-radius: 12px; background: #fffdf8;
     font: inherit; text-align: left; cursor: pointer; color: var(--ink);
 }
+.stats-liked li:nth-child(1) button { border-left-color: #c9983c; }
 .stats-liked button:hover { border-color: #e9c46a; background: #fffaf0; }
 .stats-liked b { font-family: var(--serif); color: #b0802a; text-align: center; }
-.stats-wish { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; }
+.stats-wish { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; }
 .stats-wish img { width: 18px; height: 13.5px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
-.stats-heart { font-size: 13px; font-weight: 700; color: #c7333e; font-variant-numeric: tabular-nums; }
+.stats-heart { font-size: 13px; font-weight: 700; color: #c7333e; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 760px) {
+    .stats-bars li { grid-template-columns: 22px minmax(0, 1fr) minmax(0, 34%) auto; gap: 8px; padding: 7px 8px; font-size: 13px; }
+    .stats-bars li::before { width: 20px; height: 20px; font-size: 11px; }
+    .stats-tabs button { font-size: 12px; }
+}
 
 .report-list { display: grid; gap: 8px; }
 .report-list > label {
@@ -1374,12 +1415,12 @@ html.is-calm .wish-version, html.is-calm .wish-music, html.is-calm .wish-toast, 
     :root { --tree-h: min(46vh, 400px); --ground-h: 22vh; }
     .wish-home img { height: 24px; }
     .wish-music { bottom: 12px; }
-    .wish-calm { bottom: 12px; }
+    .wish-calm { bottom: 14px; }
     /* Falling and lying cards a little smaller on phones (80%). */
-    .wtag .wcard--tag { width: 100px; font-size: 10px; }
-    .wtag .wcard--tag .wcard-text { font-size: 13px; }
-    .wtag .wcard--tag .wcard-from { font-size: 8px; }
-    .wtag--ad, .wtag--ad .wad-face { width: 106px; }
+    .wtag .wcard--tag { width: 88px; font-size: 9px; }
+    .wtag .wcard--tag .wcard-text { font-size: 12px; }
+    .wtag .wcard--tag .wcard-from { font-size: 7px; }
+    .wtag--ad, .wtag--ad .wad-face { width: 92px; }
     .wtag--ad .wad-star { font-size: 26px; }
     .wtag--ad .wad-title { font-size: 12px; }
     .wtag--ad .wad-hint { font-size: 10px; }
@@ -1403,7 +1444,10 @@ html.is-calm .wish-version, html.is-calm .wish-music, html.is-calm .wish-toast, 
     .compose-fields { display: contents; }
     .compose-preview { position: static; grid-column: 1; grid-row: 1 / span 3; align-self: stretch; padding: 10px 6px; align-items: center; }
     .compose-preview .wcard { max-width: 100px; font-size: 8px; }
-    .compose-preview .wcard .wcard-text { font-size: 12px; }
+    .compose-preview .wcard .wcard-text { font-size: 11px; }
+    .compose-preview .wcard .wcard-from { font-size: 7px; padding-top: 2px; gap: 3px; }
+    .compose-preview .wcard .wcard-note { padding: 7% 8% 6%; margin-bottom: 10%; }
+    .compose-preview .wcard .wcard-seal { font-size: 10px; }
     .compose-fields > fieldset.field { grid-column: 2; margin: 0; min-width: 0; }
     .compose-fields > :not(fieldset) { grid-column: 1 / -1; }
     .compose-fields > div.field { margin: 4px 0 0; }

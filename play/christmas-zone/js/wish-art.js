@@ -78,7 +78,13 @@
             else finish();
         });
 
+    var TALL_BELOW = 0.75;   // width / height under which the tall (phone) painting is used
+    function pickBg(w, h) {
+        return loaded["bg-tall"] && h > 0 && w / h < TALL_BELOW ? "bg-tall" : "bg-wide";
+    }
+
     window.WishArt = {
+        pickBg: pickBg,
         ARTS: ARTS,
         PAPERS: PAPERS,
         SEALS: SEALS,

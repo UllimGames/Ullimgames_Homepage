@@ -99,7 +99,29 @@
     s.src = "https://www.googletagmanager.com/gtag/js?id=" + ID;
     document.head.appendChild(s);
     gtag("js", new Date());
-    gtag("config", ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
+    // Visits from app browsers (Instagram, KakaoTalk, ...) often arrive without any "came from" information,
+    // so Google Analytics would file them under "direct". When the address has no utm_ tags, the app's own
+    // browser name tells where the visitor came from; it is added to the address Google sees (the address
+    // the visitor sees stays short, e.g. ullimgames.com/play/christmas-zone/).
+    var APPS = [
+        [/Instagram/i, "instagram"], [/FBAN|FBAV|FB_IAB/i, "facebook"], [/KAKAOTALK/i, "kakaotalk"],
+        [/Barcelona|Threads/i, "threads"], [/musical_ly|TikTok|BytedanceWebview/i, "tiktok"],
+        [/NAVER\(inapp|NAVER/i, "naver"], [/\bLine\//i, "line"], [/Twitter|TwitterAndroid/i, "x"],
+        [/DaumApps/i, "daum"], [/everytimeApp/i, "everytime"]
+    ];
+    var config = { allow_google_signals: false, allow_ad_personalization_signals: false };
+    if (!/[?&]utm_source=/.test(location.search)) {
+        var ua = navigator.userAgent || "";
+        for (var i = 0; i < APPS.length; i++) {
+            if (APPS[i][0].test(ua)) {
+                var sep = location.search ? "&" : "?";
+                config.page_location = location.origin + location.pathname + location.search + sep +
+                    "utm_source=" + APPS[i][1] + "&utm_medium=social&utm_campaign=inapp" + location.hash;
+                break;
+            }
+        }
+    }
+    gtag("config", ID, config);
 
     // ---------- the consent banner (EU / UK / Swiss time zones only) ----------
     var tz = "";

@@ -182,7 +182,8 @@
         var sx = 1, sy = 1;
         if (screen > pic) sy = pic / screen; else sx = screen / pic;
         sx *= margin; sy *= margin;
-        scaleX = sx; scaleY = sy; offX = (1 - sx) / 2; offY = 1 - sy;  // keep the bottom of the picture (the ground) on screen
+        // Keep mostly the bottom (the square where cards land), but on very wide screens keep some sky too.
+        scaleX = sx; scaleY = sy; offX = (1 - sx) / 2; offY = (1 - sy) * 0.8;
         pins.forEach(function (p) { p.base = null; });   // re-measure where each object stands
     }
 
@@ -299,8 +300,15 @@
         if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         canvas = document.getElementById("sceneDepth");
         if (!canvas || !window.WishArt) return;
-        var portrait = window.innerHeight > window.innerWidth;
-        picName = portrait && WishArt.has("bg-tall") ? "bg-tall" : "bg-wide";
+        picName = WishArt.pickBg(window.innerWidth, window.innerHeight);
+        // Turning the phone or unfolding a foldable can need the other painting: reload once it settles.
+        var switchTimer = null;
+        window.addEventListener("resize", function () {
+            clearTimeout(switchTimer);
+            switchTimer = setTimeout(function () {
+                if (WishArt.pickBg(window.innerWidth, window.innerHeight) !== picName && !document.querySelector("dialog[open]")) location.reload();
+            }, 700);
+        });
         if (!WishArt.has(picName) || !WishArt.has(picName + "-depth")) return;
         gl = canvas.getContext("webgl", { antialias: false, alpha: false, premultipliedAlpha: true });
         if (!gl) return;
