@@ -52,7 +52,7 @@
     } catch (e) {}
     var COUNT = !ME && (!LOCAL || /[?&]count=1\b/.test(location.search));
     var COUNTED = ["wish_sent", "wish_open_random", "wish_report", "gift_open", "santa_click", "gift_drop",
-        "broom_sweep", "globe_click", "music_play", "snowglobe_shake", "tree_stats", "wish_like", "adcard_shown", "heap_spread", "calm_view", "wish_share", "site_share"];
+        "broom_sweep", "globe_click", "music_play", "snowglobe_shake", "tree_stats", "wish_like", "adcard_shown", "heap_spread", "calm_view", "wish_share", "site_share", "contact_copy"];
 
     function day() {
         try { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date()); }

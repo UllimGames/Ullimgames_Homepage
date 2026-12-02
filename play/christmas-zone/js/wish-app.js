@@ -727,6 +727,12 @@
         $("likeBtn").addEventListener("click", toggleLike);
         $("shareWishBtn").addEventListener("click", shareWish);
         $("shareSiteBtn").addEventListener("click", shareSite);
+        $("contactCopy").addEventListener("click", function () {
+            var mail = "contact@ullimgames.com";
+            var copy = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(mail) : Promise.reject();
+            copy.then(function () { toast(t("mailCopied")); }).catch(function () { window.prompt(t("copyPrompt"), mail); });
+            track("contact_copy");
+        });
         // Gold snowflake: hide every control (calm view); the button itself stays to bring them back.
         $("calmBtn").addEventListener("click", function () {
             var on = !document.documentElement.classList.contains("is-calm");

@@ -12,6 +12,8 @@
 
     var T = {
         ko: {
+            contactLabel: "광고·제휴 문의",
+            mailCopied: "메일 주소를 복사했어요. 편하게 문의해 주세요!",
             share: "공유",
             shareWish: "이 소원 공유하기",
             shareSiteAria: "크리스마스 소원 트리 공유하기",
@@ -130,6 +132,8 @@
             ]
         },
         en: {
+            contactLabel: "Ads & partnerships",
+            mailCopied: "E-mail address copied. We'd love to hear from you!",
             share: "Share",
             shareWish: "Share this wish",
             shareSiteAria: "Share the Christmas Wish Tree",
@@ -249,6 +253,8 @@
             ]
         },
         ja: {
+            contactLabel: "広告・提携のお問い合わせ",
+            mailCopied: "メールアドレスをコピーしました！",
             share: "共有",
             shareWish: "この願いを共有",
             shareSiteAria: "クリスマス願いごとツリーを共有",
@@ -337,6 +343,8 @@
             ]
         },
         zh: {
+            contactLabel: "广告与合作咨询",
+            mailCopied: "邮箱地址已复制！",
             share: "分享",
             shareWish: "分享这个心愿",
             shareSiteAria: "分享圣诞心愿树",

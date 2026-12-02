@@ -85,10 +85,17 @@
         body.append(el("h3", "uad-title", field(ad, "title", lang)));
         if (field(ad, "text", lang)) body.append(el("p", "uad-text", field(ad, "text", lang)));
 
-        var link = el("a", "uad-link");
-        link.href = ad.link;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer sponsored";
+        // ad.copy: the button copies this text (e.g. an e-mail address) instead of opening ad.link,
+        // because a mailto: link only opens a mail app if the visitor has one set up.
+        var link = ad.copy ? el("button", "uad-link") : el("a", "uad-link");
+        if (ad.copy) {
+            link.type = "button";
+            link.addEventListener("click", function () { copyText(link, ad.copy, lang); });
+        } else {
+            link.href = ad.link;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer sponsored";
+        }
         if (ad.linkImage) {
             var icon = el("img", "uad-icon");
             icon.src = ad.linkImage;
@@ -113,6 +120,26 @@
             setTimeout(function () { fillStats(line, ad.id, lang); }, opts.track ? 900 : 0);
         }
         return root;
+    }
+
+    // Copy text and say so on the button for two seconds.
+    function copyText(btn, text, lang) {
+        var label = btn.querySelector(".uad-link-text"), before = label ? label.textContent : "";
+        function done(ok) {
+            if (!label) return;
+            label.textContent = ok ? (lang === "ko" ? "복사했어요! 메일로 문의해 주세요" : "Copied! Send us an e-mail") : text;
+            setTimeout(function () { label.textContent = before; }, 2400);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+        else {
+            var ta = document.createElement("textarea");
+            ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.append(ta); ta.select();
+            var ok = false;
+            try { ok = document.execCommand("copy"); } catch (e) {}
+            ta.remove();
+            done(ok);
+        }
     }
 
     var DB = (window.ULLIM_FIREBASE && window.ULLIM_FIREBASE.databaseURL) ||
