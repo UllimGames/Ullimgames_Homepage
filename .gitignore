@@ -25,3 +25,6 @@ _art-originals/
 firebase-debug.log
 database-debug.log
 .firebase/
+
+# Filming page for promo videos: local only (uses the local test server, not for the live site)
+play/christmas-zone/film.html

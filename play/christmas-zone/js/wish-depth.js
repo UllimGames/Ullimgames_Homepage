@@ -33,9 +33,9 @@
             "bg-wide": { from: [-0.08, 0.27], to: [1.08, 0.2], dip: 0.03, bob: 0.01, size: [0.11, 0.085], depth: [0.27, 0.22] },
             "bg-tall": { from: [-0.15, 0.3], to: [1.15, 0.24], dip: 0.02, bob: 0.008, size: [0.28, 0.22], depth: [0.27, 0.22] }
         },
-        haze: [0.22, 0.42],  // how much evening fog colours Santa (near → far)
+        haze: [0.1, 0.22],   // how much evening fog colours Santa (near → far)
         fog: [0.16, 0.24, 0.42],
-        soft: 0.7            // extra blur on Santa so he is not sharper than the painting around him
+        soft: 0.15           // a touch of blur so he sits in the painting (0 = razor sharp; 0.7 was too blurry)
     };
 
     var canvas, gl, bg = { uni: {} }, sp = { uni: {} };

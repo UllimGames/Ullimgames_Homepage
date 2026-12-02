@@ -398,7 +398,7 @@ html:not(.art-known) .wish-globe { visibility: hidden; }
 /* The heap of wish cards on the right (js/wish-street.js): paper scraps piled in a mound,
    the last swept cards lying on top, and the number of all wishes above it. */
 .wheap {
-    position: absolute; z-index: 5;
+    position: absolute; z-index: 7;   /* above the cards lying on the ground, so a tap on the heap always opens the 4-card spread */
     width: calc(200px * var(--s, 1));
     height: calc(96px * var(--s, 1));
     transform: translate(calc(-50% + var(--gx, 0px)), calc(-100% + var(--gy, 0px)));
@@ -494,6 +494,7 @@ html:not(.art-known) .wish-globe { visibility: hidden; }
 /* Santa's greeting, in script lettering, floating above the sleigh. */
 .santa-say {
     position: absolute; left: 0; top: 0; z-index: 9;
+    will-change: transform;
     display: grid; justify-items: center; gap: 2px;
     pointer-events: none; text-align: center; white-space: nowrap;
     opacity: 0; transition: opacity .7s ease;
@@ -546,27 +547,33 @@ html:not(.art-known) .wish-globe { visibility: hidden; }
     box-shadow: 0 0 0 2px #e9c46a, 0 10px 24px rgba(0, 0, 0, .45);
     font-size: 34px; color: #fff0c4; text-shadow: 0 0 12px rgba(255, 220, 140, .9);
 }
+/* Card size follows the screen: --cw is the card width. In a row of four it is limited by the width
+   (4 cards + gaps) and by the height (title + card + buttons); on narrow screens it becomes 2 x 2.
+   Text inside scales with the card, so nothing is cut off at any size. */
+.hspread-grid { --cw: min(172px, calc((100vw - 140px) / 4), calc((100vh - 190px) * .75)); }
 .hs-blank {
-    display: grid; justify-items: center; align-content: center; gap: 8px;
-    width: 172px; aspect-ratio: 5 / 7; padding: 14px; box-sizing: border-box;
+    display: grid; justify-items: center; align-content: center; gap: calc(var(--cw) * .05);
+    width: var(--cw); aspect-ratio: 3 / 4; padding: calc(var(--cw) * .08); box-sizing: border-box;
     border-radius: 10px; border: 2px dashed rgba(233, 196, 106, .8);
     background: rgba(255, 248, 232, .92); color: #5d4a2c; text-align: center;
 }
-.hs-blank-icon { font-size: 30px; color: #b0802a; }
-.hs-blank-title { font-family: var(--serif); font-size: 16px; font-weight: 700; }
-.hs-blank-hint { font-size: 12.5px; color: #8a7350; }
+.hs-blank-icon { font-size: calc(var(--cw) * .17); color: #b0802a; }
+.hs-blank-title { font-family: var(--serif); font-size: calc(var(--cw) * .093); font-weight: 700; }
+.hs-blank-hint { font-size: calc(var(--cw) * .073); color: #8a7350; }
 .hspread-card .wcard { box-shadow: 0 10px 24px rgba(0, 0, 0, .45); }
-.hspread-card .wcard--tag { width: 172px; font-size: 15px; }
-.hspread-card .wcard--tag .wcard-text { font-size: 21px; }
-.hspread-card .wcard--tag .wcard-from { font-size: 12px; }
-.hspread-card.is-ad .wad-face { width: 172px; }
-.hspread-card.is-ad .wad-title { font-size: 17px; }
-.hspread-card.is-ad .wad-hint { font-size: 13px; }
+.hspread-card .wcard--tag { width: var(--cw); font-size: calc(var(--cw) * .087); }
+.hspread-card .wcard--tag .wcard-text { font-size: calc(var(--cw) * .122); }
+.hspread-card .wcard--tag .wcard-from { font-size: calc(var(--cw) * .07); }
+.hspread-card.is-ad .wad-face { width: var(--cw); aspect-ratio: 3 / 4; }
+.hspread-card.is-ad .wad-star { font-size: calc(var(--cw) * .2); }
+.hspread-card.is-ad .wad-title { font-size: calc(var(--cw) * .1); }
+.hspread-card.is-ad .wad-hint { font-size: calc(var(--cw) * .076); }
 .hspread-actions { display: flex; gap: 10px; margin-top: 18px; }
-@media (max-width: 640px) {
-    .hspread-grid { grid-template-columns: repeat(2, auto); gap: 30px 26px; }
-    .hspread-card .wcard--tag, .hspread-card.is-ad .wad-face, .hs-blank { width: min(40vw, 150px); }
-    .hspread-card .wcard--tag .wcard-text { font-size: 18px; }
+@media (max-width: 640px), (max-aspect-ratio: 4 / 5) {
+    .hspread-grid {
+        grid-template-columns: repeat(2, auto); gap: 24px 22px;
+        --cw: min(160px, calc((100vw - 70px) / 2), calc((100vh - 250px) / 2 * .75));
+    }
     .hspread-actions { margin-top: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .hspread-card { transition: opacity .2s; transform: none; } }
@@ -1084,9 +1091,31 @@ html:not(.art-known) .wish-globe { visibility: hidden; }
 .wish-write:active { transform: translateY(1px); }
 
 /* ---------- carol player (bottom left, no frame): record, speaker + volume, song title with a list ---------- */
+/* Calm view (gold snowflake): every control fades away, only the scene stays. The button stays, dimmed. */
+.wish-calm {
+    position: fixed; z-index: 21; left: clamp(12px, 2vw, 24px); bottom: 12px;
+    width: 40px; height: 40px; border-radius: 50%; padding: 0; border: 0; cursor: pointer;
+    display: grid; place-items: center;
+    background: rgba(24, 16, 4, .5); color: #f0cf7e;
+    box-shadow: 0 0 0 1.5px rgba(240, 207, 126, .85), 0 0 12px rgba(240, 190, 90, .3);
+    transition: opacity .4s, transform .2s;
+}
+.wish-calm svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(255, 210, 120, .6)); }
+.wish-calm .eye-slash { opacity: 0; transition: opacity .2s; }
+html.is-calm .wish-calm .eye-slash { opacity: 1; }
+.wish-calm:hover { transform: rotate(30deg); }
+.wish-calm:focus-visible { outline: 2px solid rgba(233, 196, 106, .7); outline-offset: 3px; }
+html.is-calm .wish-calm { opacity: .35; }
+html.is-calm .wish-calm:hover, html.is-calm .wish-calm:focus-visible { opacity: 1; }
+html.is-calm .wish-header, html.is-calm .wish-intro, html.is-calm .wish-cta, html.is-calm .wish-home,
+html.is-calm .wish-version, html.is-calm .wish-music, html.is-calm .wish-toast, html.is-calm .wheap-count {
+    opacity: 0 !important; pointer-events: none !important; transition: opacity .6s;
+}
+.wish-header, .wish-intro, .wish-cta, .wish-home, .wish-version, .wish-music, .wheap-count { transition: opacity .6s; }
+
 .wish-music {
     position: fixed; z-index: 20;
-    left: clamp(12px, 2vw, 24px); bottom: 12px;
+    left: calc(clamp(12px, 2vw, 24px) + 48px); bottom: 12px;   /* right of the eye button */
     display: flex; align-items: center; gap: 6px;
     color: #f0cf7e;   /* warm gold, like the market lights */
     text-shadow: 0 1px 8px rgba(5, 10, 24, .95), 0 0 12px rgba(233, 180, 80, .25);
@@ -1344,7 +1373,16 @@ html:not(.art-known) .wish-globe { visibility: hidden; }
 @media (max-width: 760px) {
     :root { --tree-h: min(46vh, 400px); --ground-h: 22vh; }
     .wish-home img { height: 24px; }
-    .wish-music { bottom: 92px; }
+    .wish-music { bottom: 12px; }
+    .wish-calm { bottom: 12px; }
+    /* Falling and lying cards a little smaller on phones (80%). */
+    .wtag .wcard--tag { width: 100px; font-size: 10px; }
+    .wtag .wcard--tag .wcard-text { font-size: 13px; }
+    .wtag .wcard--tag .wcard-from { font-size: 8px; }
+    .wtag--ad, .wtag--ad .wad-face { width: 106px; }
+    .wtag--ad .wad-star { font-size: 26px; }
+    .wtag--ad .wad-title { font-size: 12px; }
+    .wtag--ad .wad-hint { font-size: 10px; }
     .wish-music-title { max-width: 140px; }
     .wish-home { bottom: 20px; }
     .wish-moon { width: 46px; height: 46px; top: 34vh; right: 8vw; }
@@ -1352,16 +1390,38 @@ html:not(.art-known) .wish-globe { visibility: hidden; }
     .wish-lead { font-size: 14px; }
     .wish-tree, .tree-glow { left: 50%; bottom: calc(var(--ground-h) * .55); }
     .wish-globe { right: 4vw; bottom: calc(var(--ground-h) * .62); width: 66px; }
-    .wish-cta { left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); transform: translateX(-50%); text-align: center; white-space: nowrap; }
+    .wish-cta { left: 50%; bottom: max(68px, calc(env(safe-area-inset-bottom) + 56px)); transform: translateX(-50%); text-align: center; white-space: nowrap; }
     .wish-santa { width: 170px; }
     .wish-toast { bottom: 130px; }
     .wish-version { bottom: 4px; right: 8px; }
-    .compose-grid { grid-template-columns: 1fr; gap: 16px; }
-    .compose-preview { position: static; padding: 14px 0; }
-    .compose-preview .wcard { max-width: 190px; font-size: 13px; }
-    .compose-preview .wcard .wcard-text { font-size: 22px; }
     .wdialog { padding: 20px 16px 16px; }
-    .pick-face--art { width: 52px; height: 52px; }
+    /* Compose on a phone: small card preview on the left, the three pickers on the right as single
+       swipeable rows, then the wish text. Everything fits on one screen, no scrolling. */
+    .wdialog--compose { padding: 14px 14px 12px; }
+    .wdialog--compose .wdialog-title { margin-bottom: 10px; font-size: 18px; }
+    .compose-grid { grid-template-columns: 112px minmax(0, 1fr); gap: 6px 12px; }
+    .compose-fields { display: contents; }
+    .compose-preview { position: static; grid-column: 1; grid-row: 1 / span 3; align-self: stretch; padding: 10px 6px; align-items: center; }
+    .compose-preview .wcard { max-width: 100px; font-size: 8px; }
+    .compose-preview .wcard .wcard-text { font-size: 12px; }
+    .compose-fields > fieldset.field { grid-column: 2; margin: 0; min-width: 0; }
+    .compose-fields > :not(fieldset) { grid-column: 1 / -1; }
+    .compose-fields > div.field { margin: 4px 0 0; }
+    .field legend, .field label { margin-bottom: 4px; font-size: 12px; }
+    .picker { flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 2px 2px 4px; scrollbar-width: none; }
+    .picker::-webkit-scrollbar { display: none; }
+    .pick { flex: none; }
+    .pick-face { border-radius: 9px; }
+    .pick-face--art, .pick-face--seal { width: 40px; height: 40px; }
+    .pick-face--art .wcard-art { padding: 4px; }
+    .pick-face--paper { width: 32px; height: 42px; }
+    .pick-face--seal .wcard-seal { width: 30px; font-size: 13px; }
+    .field textarea { height: 64px; padding: 8px 10px; font-size: 20px; }
+    .field input[type="text"] { padding: 9px 12px; font-size: 15px; }
+    .compose-privacy { font-size: 11px; line-height: 1.4; }
+    .compose-error { min-height: 1.1em; margin-top: 2px; font-size: 12.5px; }
+    .wdialog--compose .wdialog-actions { margin-top: 8px; }
+    .wdialog--compose .wbtn { min-height: 42px; }
 }
 
 @media (max-height: 640px) and (min-width: 761px) {

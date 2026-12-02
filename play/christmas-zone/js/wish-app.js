@@ -417,7 +417,7 @@
     // ---------- the card heap: four cards fly out face down, then turn over ----------
     // Uses the wishes this page already has (no waiting for the server). Empty places get a
     // "hang the first wish" card; with adChance one place is a gold mystery card (never more than one).
-    var SPREAD = { cards: 4, adChance: 0.35 };
+    var SPREAD = { cards: 4, adChance: 1 };     // adChance 1 = one of the four is always the gold ad card
     var known = [];          // wishes this page knows: the recent list + every new one that arrives
 
     function pickWishes(n) {
@@ -679,6 +679,13 @@
 
         $("readClose").addEventListener("click", function () { reader.close(); });
         $("likeBtn").addEventListener("click", toggleLike);
+        // Gold snowflake: hide every control (calm view); the button itself stays to bring them back.
+        $("calmBtn").addEventListener("click", function () {
+            var on = !document.documentElement.classList.contains("is-calm");
+            document.documentElement.classList.toggle("is-calm", on);
+            $("calmBtn").setAttribute("aria-pressed", on ? "true" : "false");
+            if (on) track("calm_view");
+        });
         $("statsClose").addEventListener("click", function () { $("statsDialog").close(); });
         document.querySelectorAll("#statsDialog [data-tab]").forEach(function (b) {
             b.addEventListener("click", function () { statsTab = b.getAttribute("data-tab"); drawStats(); });

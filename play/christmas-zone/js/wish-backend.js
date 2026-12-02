@@ -461,7 +461,17 @@
     // The local test server has no likes or stats: harmless stand-ins.
     local.likeState = function () { return Promise.resolve({ count: 0, mine: false }); };
     local.like = function (id, on) { return Promise.resolve(on ? 1 : 0); };
-    local.stats = function () { return Promise.resolve({ total: 0, region: {}, topic: {}, top: [] }); };
+    // Local stats: counted from the local wishes (for filming with sample data).
+    local.stats = function () {
+        return local.recent(100).then(function (list) {
+            var region = {}, topic = {};
+            list.forEach(function (w) {
+                if (w.region) region[w.region] = (region[w.region] || 0) + 1;
+                topicsOf(w.text).forEach(function (t) { topic[t] = (topic[t] || 0) + 1; });
+            });
+            return { total: list.total || list.length, region: region, topic: topic, top: [] };
+        });
+    };
 
     var useLocal = /[?&]backend=local\b/.test(location.search) || !window.firebase || !window.ULLIM_FIREBASE;
     window.WishBackend = useLocal ? local : makeFirebase(window.ULLIM_FIREBASE);

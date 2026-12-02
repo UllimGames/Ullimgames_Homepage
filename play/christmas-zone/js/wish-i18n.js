@@ -12,6 +12,7 @@
 
     var T = {
         ko: {
+            calmAria: "화면 정리: 버튼과 글자를 모두 숨기고 풍경만 보기",
             pageTitle: "크리스마스 소원 트리 | 울림게임즈",
             back: "플레이 공간",
             langLabel: "언어",
@@ -120,6 +121,7 @@
             ]
         },
         en: {
+            calmAria: "Calm view: hide all buttons and text",
             pageTitle: "Christmas Wish Tree | Ullim Games",
             back: "Play Zone",
             langLabel: "Language",
@@ -229,6 +231,7 @@
             ]
         },
         ja: {
+            calmAria: "景色だけを見る（ボタンと文字を隠す）",
             santaGreeting: "メリークリスマス!",
             adCardTitle: "サンタのひみつカード",
             adCardHint: "タップして開けてね",
@@ -307,6 +310,7 @@
             ]
         },
         zh: {
+            calmAria: "只看风景（隐藏按钮和文字）",
             santaGreeting: "圣诞快乐!",
             adCardTitle: "圣诞老人的秘密卡片",
             adCardHint: "点一下打开",
@@ -385,6 +389,7 @@
             ]
         },
         es: {
+            calmAria: "Vista tranquila: ocultar botones y textos",
             santaGreeting: "¡Feliz Navidad!",
             adCardTitle: "La carta secreta de Papá Noel",
             adCardHint: "Toca para abrir",
@@ -463,6 +468,7 @@
             ]
         },
         fr: {
+            calmAria: "Vue calme : masquer boutons et textes",
             santaGreeting: "Joyeux Noël !",
             adCardTitle: "La carte secrète du Père Noël",
             adCardHint: "Touchez pour ouvrir",
@@ -541,6 +547,7 @@
             ]
         },
         de: {
+            calmAria: "Ruhige Ansicht: Knöpfe und Texte ausblenden",
             santaGreeting: "Frohe Weihnachten!",
             adCardTitle: "Die geheime Karte vom Weihnachtsmann",
             adCardHint: "Zum Öffnen tippen",
@@ -619,6 +626,7 @@
             ]
         },
         pt: {
+            calmAria: "Vista calma: ocultar botões e textos",
             santaGreeting: "Feliz Natal!",
             adCardTitle: "O cartão secreto do Papai Noel",
             adCardHint: "Toque para abrir",

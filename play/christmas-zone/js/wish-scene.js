@@ -40,6 +40,10 @@
     var W = 0, H = 0, groundY = 0, dpr = 1;
     var backCtx, frontCtx;
     var pointer = { x: 0, y: 0, tx: 0, ty: 0, sx: 0, sy: 0 };
+    // Filming (?film=1, used by film.html): the mouse does not move the scene; a slow, small automatic
+    // sway keeps the 2.5D depth visible without making viewers dizzy.
+    var FILM = /[?&]film=1\b/.test(location.search);
+    var FILM_SWAY = { x: 0.22, y: 0.07, px: 26, py: 38 };   // strength left/right, up/down; seconds per swing
 
     // ---------- glow sprites (drawn once, stamped many times) ----------
     function sprite(size, stops) {
@@ -63,7 +67,9 @@
     function windAt(t) {
         if (t >= blizzardUntil) return 9 * Math.sin(t / 11000);
         var s = (t - stormSeed) / 1000;
-        return stormDir * (45 + 35 * Math.sin(s * 0.9)) + Math.sin(s * 2.3) * 40;
+        // A steady slant from one side with only a slow, small sway, so the storm falls naturally from the start
+        // (strong gusts made it rush sideways, stop, then rush again).
+        return stormDir * (22 + 6 * Math.sin(s * 0.5));
     }
 
     function flake(layer, top) {
@@ -303,6 +309,7 @@
 
     function startFlight() {
         if (document.hidden) { scheduleSanta(4000); return; }
+        if (flight) { scheduleSanta(6000); return; }     // already flying (e.g. started by the filming tool)
         var leftToRight = Math.random() > 0.35;
         flight = { start: performance.now(), dir: leftToRight ? 1 : -1, baseY: Math.max(120, H * (0.2 + Math.random() * 0.12)), drops: 0, clicks: 0, said: false };
         el.santa.hidden = false;
@@ -386,7 +393,14 @@
         if (t > flight.sayUntil) { sayHide(); return; }
         var w = el.santa.offsetWidth;
         var x = Math.max(110, Math.min(W - 110, s.x + w / 2)), y = Math.max(70, s.y - 8);
-        sayEl.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) translate(-50%,-100%)";
+        // On narrow (phone-shaped) screens the sky above Santa is where the title is: say it below him instead.
+        var below = W < 700;
+        if (below) y = s.y + el.santa.offsetHeight + 6;
+        // Glide after Santa smoothly (no bobbing) and land on whole pixels, so the letters don't shiver.
+        if (!flight.sayPos) flight.sayPos = { x: x, y: y };
+        flight.sayPos.x += (x - flight.sayPos.x) * 0.12;
+        flight.sayPos.y += (y - flight.sayPos.y) * 0.03;
+        sayEl.style.transform = "translate3d(" + Math.round(flight.sayPos.x) + "px," + Math.round(flight.sayPos.y) + "px,0) translate(-50%," + (below ? "0" : "-100%") + ")";
     }
     function sayShow() {
         if (!sayEl) {
@@ -401,6 +415,14 @@
         sayEl.classList.add("is-on");
     }
     function sayHide() { if (sayEl) sayEl.classList.remove("is-on"); }
+
+    // Switching language re-labels what is already on screen (secret cards, Santa's greeting).
+    document.addEventListener("wish:lang", function () {
+        document.querySelectorAll(".wad-title").forEach(function (n) { n.textContent = WishI18n.t("adCardTitle"); });
+        document.querySelectorAll(".wad-hint").forEach(function (n) { n.textContent = WishI18n.t("adCardHint"); });
+        document.querySelectorAll(".wtag--ad, .hspread-card.is-ad").forEach(function (n) { n.setAttribute("aria-label", WishI18n.t("adCardAria")); });
+        if (sayEl) sayEl.querySelector("b").textContent = WishI18n.t("santaGreeting");
+    });
 
     // Golden sparkle dust behind the sleigh.
     function trail(s) {
@@ -557,6 +579,12 @@
     function frame(t) {
         var dt = Math.min(0.05, (t - last) / 1000);
         last = t;
+        if (FILM && !reduce) {
+            var sec = t / 1000;
+            pointer.mouse = true;           // the 2.5D layer follows this sway instead of its own
+            pointer.tx = Math.sin(sec * 2 * Math.PI / FILM_SWAY.px) * FILM_SWAY.x;
+            pointer.ty = Math.sin(sec * 2 * Math.PI / FILM_SWAY.py + 1) * FILM_SWAY.y;
+        }
         pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt * 3);
         pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt * 3);
         if (window.WishDepth) WishDepth.setPointer(pointer.x, pointer.y, !!pointer.mouse);
@@ -694,7 +722,7 @@
         resize();
         window.addEventListener("resize", resize);
         window.addEventListener("pointermove", function (e) {
-            if (e.pointerType !== "mouse") return;
+            if (FILM || e.pointerType !== "mouse") return;
             pointer.mouse = true;
             pointer.tx = (e.clientX / W - 0.5) * 2;
             pointer.ty = (e.clientY / H - 0.5) * 2;
@@ -782,6 +810,7 @@
         init: init, setPool: setPool, addWish: addWish, removeWish: removeWish,
         setTotal: function (n) { if (window.WishStreet) WishStreet.setTotal(n); },
         blizzard: blizzard, starPoint: starPoint, celebrate: celebrate,
+        santaNow: function () { if (!flight) startFlight(); },          // filming tool (film.html)
         sparkle: sparkle, burst: burst, orb: orb, reduceMotion: reduce
     };
 })();
