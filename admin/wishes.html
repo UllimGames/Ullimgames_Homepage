@@ -457,13 +457,48 @@
     });
     $("reload").addEventListener("click", load);
     $("loginBtn").addEventListener("click", function () {
+        justSignedIn = true;
         auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function (e) {
+            justSignedIn = false;
             $("gateCopy").textContent = "로그인하지 못했습니다: " + e.message;
         });
     });
-    $("logoutBtn").addEventListener("click", function () { auth.signOut(); });
+    // The Google sign-in stays for 1 hour after the last click or key press, then signs out by itself
+    // (also when the page is opened again later). Each click inside the hour starts the hour again.
+    var IDLE_MS = 60 * 60 * 1000, ACTIVE_KEY = "ullim-admin-google-until", lastKeep = 0;
+    function keepSession() { try { localStorage.setItem(ACTIVE_KEY, String(Date.now() + IDLE_MS)); } catch (e) {} }
+    function sessionLeft() { try { return Number(localStorage.getItem(ACTIVE_KEY)) - Date.now(); } catch (e) { return 0; } }
+    function signedIn() { return auth.currentUser && !auth.currentUser.isAnonymous; }
+    ["click", "keydown"].forEach(function (type) {
+        document.addEventListener(type, function () {
+            if (!signedIn() || Date.now() - lastKeep < 30000) return;
+            lastKeep = Date.now();
+            keepSession();
+        }, true);
+    });
+    setInterval(function () {
+        if (signedIn() && sessionLeft() <= 0) {
+            auth.signOut();
+            $("gateCopy").textContent = "1시간 동안 사용하지 않아 로그아웃했습니다. 다시 로그인해 주세요.";
+        }
+    }, 60000);
 
+    $("logoutBtn").addEventListener("click", function () {
+        try { localStorage.removeItem(ACTIVE_KEY); } catch (e) {}
+        auth.signOut();
+    });
+
+    var justSignedIn = false;
     auth.onAuthStateChanged(function (user) {
+        if (user && !user.isAnonymous) {
+            if (justSignedIn) { justSignedIn = false; keepSession(); }
+            else if (sessionLeft() <= 0) {   // came back after the hour was over
+                try { localStorage.removeItem(ACTIVE_KEY); } catch (e) {}
+                auth.signOut();
+                $("gateCopy").textContent = "1시간이 지나 로그아웃했습니다. 다시 로그인해 주세요.";
+                return;
+            } else keepSession();
+        }
         if (!user || user.isAnonymous) {
             $("gate").hidden = false;
             $("panel").hidden = true;

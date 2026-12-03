@@ -392,7 +392,7 @@ html:not(.art-known) .wish-globe { visibility: hidden; }
 .wtag.is-lying { transform-origin: 50% 100%; transition: transform .45s ease-out, opacity .8s; filter: brightness(.82) saturate(.9); }
 .wtag.is-lying .wcard { box-shadow: 0 2px 4px rgba(0, 0, 0, .45); }
 .wtag.is-lying:hover { filter: brightness(1) drop-shadow(0 0 10px rgba(255, 210, 130, .6)); }
-.wtag.is-pulled { transition: transform .62s cubic-bezier(.5, -0.3, .7, 1), opacity .2s .45s; opacity: 0; pointer-events: none; }
+.wtag.is-pulled { transition: transform .62s cubic-bezier(.5, -0.3, .7, 1), opacity .3s .15s; opacity: 0; pointer-events: none; }
 .wtag.is-fading { opacity: 0; pointer-events: none; }
 
 /* The heap of wish cards on the right (js/wish-street.js): paper scraps piled in a mound,
@@ -564,6 +564,20 @@ html:not(.art-known) .wish-globe { visibility: hidden; }
 .hspread-card .wcard--tag { width: var(--cw); font-size: calc(var(--cw) * .087); }
 .hspread-card .wcard--tag .wcard-text { font-size: calc(var(--cw) * .122); }
 .hspread-card .wcard--tag .wcard-from { font-size: calc(var(--cw) * .07); }
+/* "My wish" sticker: a round red-and-gold seal stuck on the top corner of my own card. */
+.hs-mine {
+    position: absolute; z-index: 3; top: calc(var(--cw) * -.07); right: calc(var(--cw) * -.09);
+    width: calc(var(--cw) * .4); aspect-ratio: 1; border-radius: 50%;
+    display: grid; place-content: center; justify-items: center; text-align: center;
+    background: radial-gradient(circle at 35% 30%, #e0485a, #b02a38 60%, #8c1d2a);
+    color: #fff6dc; box-shadow: 0 0 0 2px #f1d27a, 0 0 0 3.5px #b07c22, 0 4px 10px rgba(0, 0, 0, .4);
+    transform: rotate(12deg); pointer-events: none;
+    font: 800 calc(var(--cw) * .072)/1.1 var(--ui); letter-spacing: -.01em; word-break: keep-all;
+}
+.hs-mine-star { font-size: calc(var(--cw) * .1); line-height: 1; color: #f6d77e; }
+.hs-mine-text { max-width: 86%; }
+.hspread-card.is-mine.is-open .hs-mine { animation: hs-mine-pop .45s .35s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes hs-mine-pop { from { transform: rotate(-20deg) scale(.2); opacity: 0; } to { transform: rotate(12deg) scale(1); opacity: 1; } }
 .hspread-card.is-ad .wad-face { width: var(--cw); aspect-ratio: 3 / 4; }
 .hspread-card.is-ad .wad-star { font-size: calc(var(--cw) * .2); }
 .hspread-card.is-ad .wad-title { font-size: calc(var(--cw) * .1); }
@@ -1371,6 +1385,11 @@ html.is-calm .wish-version, html.is-calm .wish-music, html.is-calm .wish-toast, 
 .stats-liked b { font-family: var(--serif); color: #b0802a; text-align: center; }
 .stats-wish { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; }
 .stats-wish img { width: 18px; height: 13.5px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.stats-bars li.stats-other {
+    display: block; margin-top: 8px; padding: 10px 4px 0; border-top: 1px dashed rgba(138, 106, 44, .35);
+    background: none; box-shadow: none; font-size: 12.5px; color: #8a7f71; text-align: center; word-break: keep-all;
+}
+.stats-bars li.stats-other::before { content: none; display: none; }
 .stats-actions { align-items: center; }
 .stats-contact { margin: 0 auto 0 0; min-width: 0; font-size: 12px; color: #8a7f71; line-height: 1.4; }
 .stats-contact button {

@@ -6,6 +6,7 @@
  *   WishBackend.send(card)             → Promise<wish>    rejects with Error(code) (empty, long, contact, language, spam, rate, network)
  *   WishBackend.report(id, reason)     → Promise
  *   WishBackend.listen(handlers)       handlers: onWish(wish), onHide(id), onPresence(n), onStatus("live" | "connecting" | "offline")
+ *   WishBackend.mine()                → Promise<wish[]>  wishes this browser wrote (newest first)
  *   WishBackend.likeState(id)          → Promise<{ count, mine }>
  *   WishBackend.like(id, on)           → Promise<count>   add (on = true) or take back this visitor's like
  *   WishBackend.stats()                → Promise<{ total, region: {KR: n}, topic: {family: n}, top: [wish + likes] }>
@@ -202,6 +203,17 @@
                     list.total = typeof r[1] === "number" ? r[1] : list.length;
                     return list;
                 });
+            },
+
+            // Wishes this visitor wrote (same anonymous ID: the same browser, even after it was closed),
+            // newest first. Works for wishes written before the browser started remembering them.
+            mine: function () {
+                return signedIn.then(function (user) {
+                    if (!user) return [];
+                    return loadModeration().then(function () {
+                        return getJSON("wishes", 'orderBy="uid"&equalTo=' + encodeURIComponent(JSON.stringify(user.uid)) + "&limitToLast=20");
+                    }).then(listFrom);
+                }).catch(function () { return []; });
             },
 
             getWish: function (id) {
@@ -470,6 +482,7 @@
     local.getWish = function (id) {
         return local.recent(100).then(function (list) { return list.filter(function (w) { return w.id === id; })[0] || null; });
     };
+    local.mine = function () { return Promise.resolve([]); };
     local.likeState = function () { return Promise.resolve({ count: 0, mine: false }); };
     local.like = function (id, on) { return Promise.resolve(on ? 1 : 0); };
     // Local stats: counted from the local wishes (for filming with sample data).

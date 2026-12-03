@@ -12,6 +12,8 @@
 
     var T = {
         ko: {
+            statsOtherNote: "✦ 주제를 알기 어려운 소원 {n}개는 순위에서 따로 뺐어요",
+            myWishBadge: "내 소원",
             contactLabel: "광고·제휴 문의",
             mailCopied: "메일 주소를 복사했어요. 편하게 문의해 주세요!",
             share: "공유",
@@ -132,6 +134,8 @@
             ]
         },
         en: {
+            statsOtherNote: "✦ {n} wishes with no clear topic are left out of the ranking",
+            myWishBadge: "My wish",
             contactLabel: "Ads & partnerships",
             mailCopied: "E-mail address copied. We'd love to hear from you!",
             share: "Share",
@@ -253,6 +257,8 @@
             ]
         },
         ja: {
+            statsOtherNote: "✦ テーマがはっきりしない願い {n}件はランキングから外しています",
+            myWishBadge: "わたしの願い",
             contactLabel: "広告・提携のお問い合わせ",
             mailCopied: "メールアドレスをコピーしました！",
             share: "共有",
@@ -343,6 +349,8 @@
             ]
         },
         zh: {
+            statsOtherNote: "✦ 另有 {n} 个主题不明确的愿望未计入排名",
+            myWishBadge: "我的愿望",
             contactLabel: "广告与合作咨询",
             mailCopied: "邮箱地址已复制！",
             share: "分享",
@@ -433,6 +441,8 @@
             ]
         },
         es: {
+            statsOtherNote: "✦ {n} deseos sin tema claro no entran en la clasificación",
+            myWishBadge: "Mi deseo",
             calmAria: "Vista tranquila: ocultar botones y textos",
             santaGreeting: "¡Feliz Navidad!",
             adCardTitle: "La carta secreta de Papá Noel",
@@ -512,6 +522,8 @@
             ]
         },
         fr: {
+            statsOtherNote: "✦ {n} vœux sans thème clair ne sont pas classés",
+            myWishBadge: "Mon vœu",
             calmAria: "Vue calme : masquer boutons et textes",
             santaGreeting: "Joyeux Noël !",
             adCardTitle: "La carte secrète du Père Noël",
@@ -591,6 +603,8 @@
             ]
         },
         de: {
+            statsOtherNote: "✦ {n} Wünsche ohne klares Thema sind nicht in der Rangliste",
+            myWishBadge: "Mein Wunsch",
             calmAria: "Ruhige Ansicht: Knöpfe und Texte ausblenden",
             santaGreeting: "Frohe Weihnachten!",
             adCardTitle: "Die geheime Karte vom Weihnachtsmann",
@@ -670,6 +684,8 @@
             ]
         },
         pt: {
+            statsOtherNote: "✦ {n} desejos sem tema claro ficam fora do ranking",
+            myWishBadge: "Meu desejo",
             calmAria: "Vista calma: ocultar botões e textos",
             santaGreeting: "Feliz Natal!",
             adCardTitle: "O cartão secreto do Papai Noel",

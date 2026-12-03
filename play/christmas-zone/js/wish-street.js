@@ -8,7 +8,7 @@
  *      a puff of dust and sends it into the heap, then flies back to the wall.
  *   4. If cards are left lying around (TUNING.autoSweepAt or more), the old sweeper comes by himself
  *      (at most once per TUNING.sweeperCooldown) and sweeps the cards he passes into the heap.
- *   5. Click the heap to read a random wish (one swept in, or any wish when nothing was swept yet).
+ *   5. Click the heap to spread 4 random cards (one may be an ad, your own wish comes first).
  *
  * Everything stands on painted spots (picture coordinates), so it stays put on any screen size.
  * The sweeper sprite (art/sweeper.webp) is a strip of 4 poses:
@@ -228,6 +228,7 @@
     function pullCard(c, delay) {
         if (c.gone) return;
         c.gone = true;
+        c.el.style.pointerEvents = "none";   // a card on its way to the heap can no longer be clicked
         setTimeout(function () {
             var target = heapTop();
             if (!reduce) puff(c.x, c.y - 4, 30 * c.s);
@@ -397,8 +398,9 @@
             // The heap, the broom and the cards on the ground slide with the painted ground (mouse 2.5D).
             if (window.WishDepth) { WishDepth.pin(heapEl); WishDepth.pin(groundBox); }
             heapEl.addEventListener("click", function () {
-                if (swept.length && cb.onOpenWish) cb.onOpenWish(swept[Math.floor(Math.random() * swept.length)]);
-                else if (cb.onRandom) cb.onRandom();
+                // Always the 4-card spread. (It used to open one swept card once anything had been swept,
+                // so after the first sweep the heap showed single cards instead of the spread.)
+                if (cb.onRandom) cb.onRandom();
             });
             growHeap();
         }

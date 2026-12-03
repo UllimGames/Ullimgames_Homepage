@@ -358,10 +358,19 @@
             tools.append(chips(t("statsSort"), [
                 { value: "desc", label: t("statsMost") }, { value: "asc", label: t("statsLeast") }
             ], topicOrder, function (v) { topicOrder = v; }));
-            var sum = Object.keys(stats.topic).reduce(function (a, k) { return a + stats.topic[k]; }, 0) || 1;
-            bars(list, Object.keys(stats.topic).map(function (k) {
+            // "Other" (no topic found) is not ranked: it would always win. It gets its own line below,
+            // and the percentages are shares of the wishes whose topic is known.
+            var keys = Object.keys(stats.topic).filter(function (k) { return k !== "other"; });
+            var sum = keys.reduce(function (a, k) { return a + stats.topic[k]; }, 0) || 1;
+            bars(list, keys.map(function (k) {
                 return { icon: TOPIC_ICONS[k] || "\u2728", label: t("topic_" + k), n: stats.topic[k], text: Math.round(stats.topic[k] / sum * 100) + "%" };
             }).sort(function (a, b) { return topicOrder === "asc" ? a.n - b.n : b.n - a.n; }), "");
+            if (stats.topic.other) {
+                var note = document.createElement("li");
+                note.className = "stats-other";
+                note.textContent = t("statsOtherNote", { n: stats.topic.other.toLocaleString(WishI18n.lang) });
+                list.append(note);
+            }
             return;
         }
 
@@ -459,6 +468,14 @@
         list.unshift(wish);
         try { localStorage.setItem(MINE_KEY, JSON.stringify(list.slice(0, 20))); } catch (e) {}
     }
+    // Add the wishes the server says this browser wrote (covers wishes from before it was remembered here).
+    function mergeMine(list) {
+        var have = myWishes(), ids = {};
+        have.forEach(function (w) { ids[w.id] = true; });
+        var all = have.concat((list || []).filter(function (w) { return !ids[w.id]; }));
+        all.sort(function (a, b) { return (b.created || 0) - (a.created || 0); });
+        try { localStorage.setItem(MINE_KEY, JSON.stringify(all.slice(0, 20))); } catch (e) {}
+    }
     var known = [];          // wishes this page knows: the recent list + every new one that arrives
 
     function pickWishes(n) {
@@ -501,6 +518,13 @@
             face.querySelector(".hs-blank-hint").textContent = t("spreadBlankHint");
         } else {
             face.append(WishCard.build(it.wish, "tag"));
+            if (it.mine) {          // a round sticker on my own card
+                var sticker = document.createElement("span");
+                sticker.className = "hs-mine";
+                sticker.innerHTML = '<span class="hs-mine-star" aria-hidden="true">★</span><span class="hs-mine-text"></span>';
+                sticker.querySelector(".hs-mine-text").textContent = t("myWishBadge");
+                face.append(sticker);
+            }
         }
         return face;
     }
@@ -533,8 +557,9 @@
         items.forEach(function (it, i) {
             var b = document.createElement("button");
             b.type = "button";
-            b.className = "hspread-card" + (it.ad ? " is-ad" : "") + (it.blank ? " is-blank" : "");
-            b.setAttribute("aria-label", it.ad ? t("adCardAria") : it.blank ? t("spreadBlank") : t("wishAria", { text: it.wish.text.slice(0, 60) }));
+            b.className = "hspread-card" + (it.ad ? " is-ad" : "") + (it.blank ? " is-blank" : "") + (it.mine ? " is-mine" : "");
+            b.setAttribute("aria-label", it.ad ? t("adCardAria") : it.blank ? t("spreadBlank") :
+                (it.mine ? t("myWishBadge") + ": " : "") + t("wishAria", { text: it.wish.text.slice(0, 60) }));
             var inner = document.createElement("span");
             inner.className = "hs-inner";
             var back = document.createElement("span");
@@ -807,6 +832,8 @@
             known = list.slice();
             WishArt.ready(function () { WishScene.setPool(list.filter(allowed)); WishScene.setTotal(total); });
         }).catch(function () {});
+
+        if (api.mine) api.mine().then(mergeMine);
 
         api.listen({
             onStatus: function (s) { status = s; renderPresence(); },
