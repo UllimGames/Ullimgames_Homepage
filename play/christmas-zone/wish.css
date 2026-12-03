@@ -1137,7 +1137,7 @@ html.is-calm .wish-version, html.is-calm .wish-music, html.is-calm .wish-toast, 
 .wish-header, .wish-intro, .wish-cta, .wish-home, .wish-version, .wish-music, .wheap-count { transition: opacity .6s; }
 
 .wish-music {
-    position: fixed; z-index: 20;
+    position: fixed; z-index: 22;   /* above the "write a wish" button (20), so the song list opens over it on phones */
     left: calc(clamp(12px, 2vw, 24px) + 88px); bottom: 12px;   /* right of the eye and share buttons */
     display: flex; align-items: center; gap: 6px;
     color: #f0cf7e;   /* warm gold, like the market lights */
@@ -1458,6 +1458,8 @@ html.is-calm .wish-version, html.is-calm .wish-music, html.is-calm .wish-toast, 
     .wtag--ad .wad-title { font-size: 12px; }
     .wtag--ad .wad-hint { font-size: 10px; }
     .wish-music-title { max-width: 140px; }
+    /* The song list spans the screen width above the bottom bar, so it is never cut off on the right. */
+    .wish-music .wish-menu--up { position: fixed; left: 12px; right: 12px; bottom: 62px; min-width: 0; }
     .wish-home { bottom: 20px; }
     .wish-moon { width: 46px; height: 46px; top: 34vh; right: 8vw; }
     .wish-intro { padding-top: 18px; }

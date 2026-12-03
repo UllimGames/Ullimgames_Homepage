@@ -28,3 +28,6 @@ database-debug.log
 
 # Filming page for promo videos: local only (uses the local test server, not for the live site)
 play/christmas-zone/film.html
+
+# Database backups: wish texts and visitor IDs, never published
+_db-backups/
