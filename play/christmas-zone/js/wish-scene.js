@@ -198,7 +198,7 @@
             land: null                       // never lies down: it falls off the bottom if nobody opens it
         };
         btn.style.zIndex = "200";
-        btn.addEventListener("pointerenter", function () { item.paused = true; });
+        btn.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") item.paused = true; });
         btn.addEventListener("pointerleave", function () { item.paused = false; });
         btn.addEventListener("click", function () {
             var r = btn.getBoundingClientRect();
@@ -240,13 +240,17 @@
         };
         btn.style.zIndex = String(Math.round(z * 100));
         if (z < 0.82) btn.classList.add("is-far");
-        var pause = function () { item.paused = true; };
-        var resume = function () { item.paused = false; };
-        btn.addEventListener("pointerenter", pause);
-        btn.addEventListener("pointerleave", resume);
-        btn.addEventListener("focus", pause);
-        btn.addEventListener("blur", resume);
-        btn.addEventListener("click", function () { cb.onOpenWish && cb.onOpenWish(wish); });
+        // A card stops while a mouse is over it or the keyboard is on it. Not on touch: a phone has no
+        // "leave", so a tapped card used to stay hanging in the air for good.
+        btn.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") item.paused = true; });
+        btn.addEventListener("pointerleave", function () { item.paused = false; });
+        btn.addEventListener("focus", function () { if (btn.matches(":focus-visible")) item.paused = true; });
+        btn.addEventListener("blur", function () { item.paused = false; });
+        btn.addEventListener("click", function () {
+            item.paused = false;
+            btn.blur();          // the reader gives focus back when it closes; that must not stop the card again
+            cb.onOpenWish && cb.onOpenWish(wish);
+        });
         falling.push(item);
     }
 

@@ -117,6 +117,17 @@
         return value >= low && value <= high ? value : 0;
     }
 
+    // Rough kind of device and app, saved with each like so the admin can spot one person faking many likes
+    // (many likes from one kind of device in a few minutes). Nothing that identifies a person.
+    function deviceInfo() {
+        var ua = navigator.userAgent || "";
+        var d = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "ios"
+            : /Android/.test(ua) ? "android" : /Windows|Macintosh|Linux|CrOS/.test(ua) ? "pc" : "other";
+        var b = /Instagram/i.test(ua) ? "instagram" : /KAKAOTALK/i.test(ua) ? "kakao" : /FBAN|FBAV|FB_IAB/.test(ua) ? "facebook"
+            : /Barcelona|Threads/i.test(ua) ? "threads" : /NAVER/.test(ua) ? "naver" : "browser";
+        return { d: d, b: b };
+    }
+
     // ---------- Firebase (live service) ----------
     function makeFirebase(config) {
         firebase.initializeApp(config);
@@ -304,6 +315,8 @@
                     if (!user) throw new Error("network");
                     var changes = {};
                     changes["likes/" + id + "/" + user.uid] = on ? true : null;
+                    var info = deviceInfo();
+                    changes["likeLog/" + id + "/" + user.uid] = on ? { d: info.d, b: info.b, t: TS } : null;
                     changes["likeCount/" + id] = { ".sv": { "increment": on ? 1 : -1 } };
                     return patch(changes);
                 }).then(function () { return getJSON("likeCount/" + id); });

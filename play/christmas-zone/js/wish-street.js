@@ -117,6 +117,14 @@
             heapEl.style.setProperty("--s", heapPos.s.toFixed(3));
             heapEl.hidden = false;
         }
+        // The screen changed size (rotation, phone address bar, window resize): put the lying cards back on the ground.
+        lying.forEach(function (c) {
+            if (c.gone || c.pv == null || c.u == null) return;
+            var p = toScreen(v, c.u, c.pv);
+            c.x = p.x; c.y = p.y; c.s = scaleAt(v, p.y);
+            c.el.style.zIndex = String(Math.round(c.y));
+            c.el.style.transform = lyingTransform(c);
+        });
     }
 
     function heapTop() {
@@ -190,7 +198,7 @@
         var k = Math.max(0, Math.min(1, (z - 0.72) / 0.36));               // depth range of falling cards
         var pv = band[0] + (band[1] - band[0]) * (k * 0.85 + Math.random() * 0.15);
         var y = toScreen(v, 0, pv).y;
-        return { y: y, s: scaleAt(v, y) };
+        return { y: y, s: scaleAt(v, y), pv: pv };
     }
 
     function lyingTransform(c) {
@@ -199,8 +207,11 @@
     }
 
     function lay(el, wish, x, land) {
+        var v = view();
         var c = { el: el, wish: wish, x: x, y: land.y, s: land.s,
-            tilt: 66 + Math.random() * 6, turn: (Math.random() - 0.5) * 50, gone: false };
+            tilt: 66 + Math.random() * 6, turn: (Math.random() - 0.5) * 50, gone: false,
+            // Spot on the painting (not on the screen), so the card stays on the ground when the screen size changes.
+            pv: land.pv, u: v ? v.ox + x / W * v.sx : null };
         el.classList.remove("is-fresh", "is-far");
         el.classList.add("is-lying");
         groundBox.append(el);

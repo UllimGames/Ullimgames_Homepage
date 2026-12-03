@@ -42,6 +42,14 @@
         .db-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 14px; }
         @media (max-width: 520px) { .db-grid { grid-template-columns: 1fr; } }
         .db-card { position: relative; padding: 14px 16px 12px; border-radius: 14px; background: var(--surface-1); border: 1px solid #ece3d5; min-width: 0; }
+        .db-card--wide { grid-column: 1 / -1; }
+        .lk-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .lk-table th, .lk-table td { padding: 7px 6px; border-top: 1px solid #ece3d5; text-align: left; vertical-align: top; }
+        .lk-table th { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+        .lk-table td.lk-n { font-weight: 800; white-space: nowrap; }
+        .lk-text { max-width: 260px; word-break: keep-all; }
+        .lk-mix { color: var(--text-secondary, #5b5246); white-space: nowrap; }
+        .lk-warn { color: #b02a38; font-weight: 700; }
         .db-card h2 { margin: 0 0 2px; font-size: 15px; color: var(--text-primary); }
         .db-card p.db-sub { margin: 0 0 10px; font-size: 12.5px; color: var(--text-muted); }
         .db-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -108,6 +116,9 @@
                 <section class="db-card"><h2>나라별 소원 (전체)</h2><p class="db-sub">상위 12개</p><div id="hbRegions"></div></section>
                 <section class="db-card"><h2>페이지별 조회</h2><p class="db-sub">선택한 기간 합계</p><div id="hbPages"></div></section>
                 <section class="db-card"><h2>크리스마스 존 놀이 기록</h2><p class="db-sub">선택한 기간 합계</p><div id="hbEvents"></div></section>
+                <section class="db-card db-card--wide"><h2>좋아요 순위 점검 (이벤트용)</h2>
+                    <p class="db-sub">좋아요가 많은 소원 10개. 친구 모임처럼 여러 사람이 누르면 기기가 섞이고, 한 사람이 시크릿 창으로 반복하면 같은 기기·같은 앱이 짧은 시간에 몰립니다. 판단은 운영자가 합니다.</p>
+                    <div id="likeCheck"></div></section>
             </div>
             <div class="db-tip" id="dbTip" role="presentation"></div>
         </div>
@@ -204,6 +215,7 @@
                 changes["moderation/" + w.id] = null;
                 changes["likes/" + w.id] = null;
                 changes["likeCount/" + w.id] = null;
+                changes["likeLog/" + w.id] = null;
                 db.ref().update(changes).then(load).catch(fail);
             });
             actions.append(toggle, del);
@@ -419,6 +431,59 @@
         $("status").textContent = "불러오지 못했습니다: " + (err && err.message ? err.message : err);
     }
 
+    // ---------- like check for the event: device / app mix and the busiest 10 minutes of each top wish ----------
+    var DEVICE = { ios: "아이폰", android: "안드로이드", pc: "PC", other: "기타" };
+    var APP = { instagram: "인스타", kakao: "카톡", facebook: "페북", threads: "스레드", naver: "네이버", browser: "브라우저" };
+    function mix(counts, names) {
+        return Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; })
+            .map(function (k) { return (names[k] || k) + " " + counts[k]; }).join(" · ") || "-";
+    }
+    function loadLikes() {
+        return Promise.all([db.ref("likeCount").once("value"), db.ref("likeLog").once("value")]).then(function (r) {
+            var counts = r[0].val() || {}, logs = r[1].val() || {};
+            var byId = {};
+            wishes.forEach(function (w) { byId[w.id] = w; });
+            var top = Object.keys(counts).filter(function (id) { return counts[id] > 0; })
+                .sort(function (a, b) { return counts[b] - counts[a]; }).slice(0, 10);
+            var host = $("likeCheck");
+            if (!top.length) { host.innerHTML = '<p class="db-empty">아직 좋아요가 없습니다.</p>'; return; }
+            var table = document.createElement("table");
+            table.className = "lk-table";
+            table.innerHTML = "<thead><tr><th>#</th><th>소원</th><th>좋아요</th><th>기기</th><th>들어온 앱</th><th>10분 안 최다</th></tr></thead>";
+            var body = document.createElement("tbody");
+            top.forEach(function (id, k) {
+                var list = Object.values(logs[id] || {}), dev = {}, app = {}, times = [];
+                list.forEach(function (l) {
+                    dev[l.d] = (dev[l.d] || 0) + 1;
+                    app[l.b] = (app[l.b] || 0) + 1;
+                    if (l.t) times.push(l.t);
+                });
+                times.sort(function (a, b) { return a - b; });
+                var burst = 0, j = 0;
+                for (var i = 0; i < times.length; i++) { while (times[i] - times[j] > 600000) j++; burst = Math.max(burst, i - j + 1); }
+                var unknown = counts[id] - list.length;
+                var tr = document.createElement("tr");
+                function cell(text, cls) { var td = document.createElement("td"); td.textContent = text; if (cls) td.className = cls; tr.append(td); return td; }
+                cell(String(k + 1));
+                cell(byId[id] ? byId[id].text : "(최근 500개 밖의 소원) " + id, "lk-text");
+                cell(String(counts[id]), "lk-n");
+                cell(mix(dev, DEVICE) + (unknown > 0 ? " · 기록 전 " + unknown : ""), "lk-mix");
+                cell(mix(app, APP), "lk-mix");
+                // Warn when most of a burst is one device kind: worth a look, not proof.
+                var mainDev = Math.max.apply(null, Object.values(dev).concat([0]));
+                var td = cell(burst ? burst + "개" : "-");
+                if (burst >= 10 && mainDev / Math.max(1, list.length) >= 0.9) {
+                    td.className = "lk-warn";
+                    td.title = "짧은 시간에 거의 같은 기기로만 눌렸습니다. 확인해 보세요.";
+                    td.textContent += " ⚠";
+                }
+                body.append(tr);
+            });
+            table.append(body);
+            host.replaceChildren(table);
+        }).catch(function (e) { $("likeCheck").textContent = "불러오지 못했습니다: " + e.message; });
+    }
+
     function load() {
         $("status").textContent = "불러오는 중…";
         return Promise.all([
@@ -444,6 +509,7 @@
             $("tWriters").textContent = people.toLocaleString("ko-KR") + "명";
             $("tWritersSub").textContent = people ? "1인당 평균 " + (wishes.length / people).toFixed(1) + "개" : "";
             render();
+            loadLikes();
             return loadDash();
         }).catch(fail);
     }
